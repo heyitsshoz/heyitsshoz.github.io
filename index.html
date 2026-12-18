@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <title>YUSUF TAHIR - LEDGER</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
@@ -89,31 +89,100 @@
         }
     </script>
     <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             background-color: #141313;
             color: #e5e2e1;
             overflow-x: hidden;
-            scroll-behavior: smooth;
+            line-height: 1.6;
         }
 
-        /* Intro Fade In with Blur */
-        .fade-in-slow {
-            animation: fadeInBlur 4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-            opacity: 0;
-            filter: blur(20px);
+        /* Accessible focus ring matching site palette */
+        :where(a:any-link, button, input):focus-visible {
+            outline: 2px solid #e5b567;
+            outline-offset: 3px;
+            border-radius: 3px;
         }
 
+        /* Prevent fixed header from obscuring anchor jump targets */
+        section[id] {
+            scroll-margin-top: 5.5rem;
+        }
+
+        /* Fluid responsive typography */
+        .hero-title {
+            font-size: clamp(2.5rem, 1.35rem + 5.2vw, 5.75rem);
+            line-height: 1.05;
+            text-wrap: balance;
+        }
+
+        .hero-arabic {
+            font-size: clamp(1.75rem, 1.25rem + 2.2vw, 3rem);
+            line-height: 1.3;
+        }
+
+        .section-heading {
+            font-size: clamp(1.75rem, 1.15rem + 2.6vw, 3rem);
+            line-height: 1.15;
+            text-wrap: balance;
+            overflow-wrap: break-word;
+        }
+
+        .paper-title {
+            font-size: clamp(1.3rem, 1.05rem + 1.1vw, 1.875rem);
+            line-height: 1.25;
+            text-wrap: balance;
+            overflow-wrap: break-word;
+        }
+
+        .intro-copy {
+            font-size: clamp(1.125rem, 0.95rem + 1.4vw, 2.125rem);
+            line-height: 1.55;
+            text-wrap: pretty;
+        }
+
+        .body-copy {
+            overflow-wrap: break-word;
+            text-wrap: pretty;
+        }
+
+        /* Hero height using dynamic viewport units with fallback */
+        .hero-section {
+            min-height: 100vh;
+            min-height: 100svh;
+            min-height: 100dvh;
+        }
+
+        /* Intro Fade In with Blur (opt-in motion only) */
+        .fade-in-slow,
         .fade-in-delayed {
-            animation: fadeInBlur 4s cubic-bezier(0.2, 0.8, 0.2, 1) 1.5s forwards;
-            opacity: 0;
-            filter: blur(20px);
+            opacity: 1;
+            filter: none;
+            transform: none;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .fade-in-slow {
+                animation: fadeInBlur 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+                opacity: 0;
+                filter: blur(16px);
+            }
+
+            .fade-in-delayed {
+                animation: fadeInBlur 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s forwards;
+                opacity: 0;
+                filter: blur(16px);
+            }
         }
 
         @keyframes fadeInBlur {
             from {
                 opacity: 0;
-                transform: translateY(20px);
-                filter: blur(20px);
+                transform: translateY(16px);
+                filter: blur(16px);
             }
 
             to {
@@ -125,23 +194,41 @@
 
         #quantum-canvas {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             z-index: 0;
             pointer-events: none;
         }
 
         .content-block {
-            opacity: 0;
-            transform: translateY(40px);
-            transition: all 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+            opacity: 1;
+            transform: none;
         }
 
-        .content-block.visible {
-            opacity: 1;
-            transform: translateY(0);
+        @media (prefers-reduced-motion: no-preference) {
+            .content-block {
+                opacity: 0;
+                transform: translateY(28px);
+                transition: opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+            }
+
+            .content-block.visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header scrolled backdrop */
+        #top-nav {
+            padding-top: max(1rem, env(safe-area-inset-top));
+        }
+
+        #top-nav.scrolled {
+            background-color: rgba(20, 19, 19, 0.82);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }
 
         /* Custom Scrollbar */
@@ -163,25 +250,53 @@
         }
 
         #mobile-menu {
-            display: none; position: fixed; inset: 0; z-index: 49;
-            background: rgba(20,19,19,0.97); backdrop-filter: blur(20px);
-            flex-direction: column; justify-content: center; align-items: center; gap: 2.5rem;
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 49;
+            background: rgba(20, 19, 19, 0.97);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1.75rem;
+            padding: 5rem 1.5rem 3rem;
+            overflow-y: auto;
         }
-        #mobile-menu.open { display: flex; }
-        #hamburger { display: none; }
-        
+
+        #mobile-menu.open {
+            display: flex;
+        }
+
+        #hamburger {
+            display: none;
+        }
+
         @media (max-width: 767px) {
-            #hamburger { display: flex; }
-            .px-margin-safe { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
-            h1 { font-size: 3.5rem !important; line-height: 1.1 !important; }
-            h2 { font-size: 2.5rem !important; line-height: 1.1 !important; }
-            h3 { font-size: 1.5rem !important; }
-            #hero { padding-top: 25vh !important; }
-            aside { display: none !important; }
+            #hamburger {
+                display: flex;
+            }
+            .px-margin-safe {
+                padding-left: 1.25rem !important;
+                padding-right: 1.25rem !important;
+            }
         }
-        @media (min-width: 768px) and (max-width: 1024px) {
-            .px-margin-safe { padding-left: 4vw !important; padding-right: 4vw !important; }
-            aside { display: none !important; }
+
+        @media (min-width: 768px) and (max-width: 1279px) {
+            .px-margin-safe {
+                padding-left: 5vw !important;
+                padding-right: 5vw !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+            .scroll-dot {
+                animation: none !important;
+            }
         }
     </style>
 </head>
@@ -192,14 +307,21 @@
 
     <!-- Mobile Menu Overlay -->
     <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation Menu">
-        <a href="#hero" class="font-display-lg text-3xl text-primary tracking-tighter border-b border-primary pb-1">Y. TAHIR</a>
-        <nav class="flex flex-col items-center gap-6 mt-4">
+        <a href="#top" class="font-display-lg text-3xl text-primary tracking-tighter border-b border-primary pb-1">Y. TAHIR</a>
+        <nav class="flex flex-col items-center gap-6 mt-4" aria-label="Mobile">
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-on-surface-variant opacity-60" href="physics.html">PHYSICS</a>
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-on-surface-variant opacity-60" href="cs.html">COMPUTER SCIENCE</a>
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-on-surface-variant opacity-60" href="mathematics.html">MATHEMATICS</a>
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-on-surface-variant opacity-60" href="prose.html">PROSE</a>
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-on-surface-variant opacity-60" href="#node-03">ABOUT</a>
-            <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-krea-accent mt-4" href="cv.pdf" target="_blank">VIEW CV &nearr;</a>
+            <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-krea-accent mt-4" href="cv.pdf" target="_blank" rel="noopener noreferrer">VIEW CV &nearr;</a>
+            <div class="flex flex-wrap justify-center gap-4 mt-4 px-6">
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100" href="mailto:yusuf_tahir.sias25@krea.ac.in">EMAIL</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100" href="https://scholar.google.com/citations?hl=en&amp;user=Ff4yDuoAAAAJ" target="_blank" rel="noopener noreferrer">SCHOLAR</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100" href="https://orcid.org/0009-0005-6915-0714" target="_blank" rel="noopener noreferrer">ORCID</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100" href="https://github.com/heyitsshoz" target="_blank" rel="noopener noreferrer">GITHUB</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100" href="https://linkedin.com/in/yusuftahir" target="_blank" rel="noopener noreferrer">LINKEDIN</a>
+            </div>
         </nav>
     </div>
 
@@ -211,7 +333,7 @@
             <a href="index.html"
                 class="font-display-lg text-xl md:text-3xl text-primary tracking-tighter hover:opacity-70 transition-opacity">Y.
                 TAHIR</a>
-            <nav class="hidden md:flex gap-8 items-end pb-1">
+            <nav class="hidden md:flex gap-8 items-end pb-1" aria-label="Primary">
                 <a class="font-data-mono text-xs uppercase tracking-[0.2em] text-on-surface-variant opacity-40 hover:opacity-100 transition-opacity duration-500 hover:tracking-widest transition-all duration-700 ease-in-out"
                     href="physics.html">PHYSICS</a>
                 <a class="font-data-mono text-xs uppercase tracking-[0.2em] text-on-surface-variant opacity-40 hover:opacity-100 transition-opacity duration-500 hover:tracking-widest transition-all duration-700 ease-in-out"
@@ -225,15 +347,17 @@
         <div class="flex items-center gap-4 font-data-mono text-xs">
             <a href="mailto:yusuf_tahir.sias25@krea.ac.in"
                 class="text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity hidden md:block">CONTACT</a>
-            <a href="https://scholar.google.com/citations?hl=en&user=Ff4yDuoAAAAJ" target="_blank"
+            <a href="https://scholar.google.com/citations?hl=en&amp;user=Ff4yDuoAAAAJ" target="_blank" rel="noopener noreferrer"
                 class="text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity hidden md:block">SCHOLAR</a>
-            <a href="https://github.com/heyitsshoz" target="_blank"
+            <a href="https://orcid.org/0009-0005-6915-0714" target="_blank" rel="noopener noreferrer"
+                class="text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity hidden md:block">ORCID</a>
+            <a href="https://github.com/heyitsshoz" target="_blank" rel="noopener noreferrer"
                 class="text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity hidden md:block">GITHUB</a>
-            <a href="https://linkedin.com/in/yusuftahir" target="_blank"
+            <a href="https://linkedin.com/in/yusuftahir" target="_blank" rel="noopener noreferrer"
                 class="text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity hidden md:block">LINKEDIN</a>
-            <a href="cv.pdf" target="_blank"
+            <a href="cv.pdf" target="_blank" rel="noopener noreferrer"
                 class="text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity hidden md:block">CV</a>
-            <button id="hamburger" class="flex flex-col gap-1.5 p-2 z-50" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+            <button id="hamburger" type="button" class="flex flex-col items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] p-2 z-50" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
                 <span class="block w-6 h-px bg-primary transition-all duration-300" id="bar1"></span>
                 <span class="block w-6 h-px bg-primary transition-all duration-300" id="bar2"></span>
                 <span class="block w-4 h-px bg-primary transition-all duration-300" id="bar3"></span>
@@ -241,74 +365,75 @@
         </div>
     </header>
 
-    <!-- SideNavBar -->
+    <!-- SideNavBar (only on wide desktop viewports where it never overlaps content) -->
     <aside
-        class="fixed left-0 top-1/2 -translate-y-1/2 h-auto flex flex-col gap-8 pl-8 hidden md:flex z-40 bg-transparent">
+        class="fixed left-0 top-1/2 -translate-y-1/2 h-auto flex-col gap-8 pl-6 hidden min-[1380px]:flex z-40 bg-transparent">
         <div class="mb-12 opacity-50 pl-4">
             <div class="font-headline-md text-xl text-primary mb-2 cursor-default relative group">
                 RESEARCH_LEDGER
             </div>
-            <div class="font-data-mono text-xs text-on-surface-variant tracking-widest">V.2026.A</div>
+            <div class="font-data-mono text-xs text-on-surface-variant tracking-widest">V.2026.B</div>
         </div>
-        <nav class="flex flex-col gap-6 pl-4">
+        <nav class="flex flex-col gap-6 pl-4" aria-label="Page sections">
             <a class="font-data-mono text-xs text-primary before:content-['>'] before:mr-2 hover:translate-x-2 transition-transform duration-300 flex items-center gap-3"
                 href="#node-01">
-                <span class="material-symbols-outlined text-[16px]">waves</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">waves</span>
                 NODE_01
             </a>
             <a class="font-data-mono text-xs text-on-surface-variant opacity-30 hover:opacity-100 hover:translate-x-2 transition-transform duration-300 flex items-center gap-3"
                 href="#node-02">
-                <span class="material-symbols-outlined text-[16px]">account_tree</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">account_tree</span>
                 NODE_02
             </a>
             <a class="font-data-mono text-xs text-on-surface-variant opacity-30 hover:opacity-100 hover:translate-x-2 transition-transform duration-300 flex items-center gap-3"
                 href="#node-03">
-                <span class="material-symbols-outlined text-[16px]">category</span>
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">category</span>
                 NODE_03
             </a>
         </nav>
     </aside>
 
     <!-- Main Content Canvas -->
-    <main class="flex-grow flex flex-col relative z-10">
+    <main class="flex-grow flex flex-col relative z-10" id="top">
         <!-- Hero Section -->
-        <section class="h-[100vh] flex items-center justify-center relative w-full mb-12 md:mb-[20vh]">
+        <section class="hero-section flex flex-col justify-between relative w-full px-margin-safe pt-24 pb-8 sm:pt-28 sm:pb-12 mb-8 md:mb-[12vh]">
             <!-- Corner Metadata (Top Right) -->
-            <div class="absolute top-[100px] md:top-[120px] right-margin-safe font-data-mono text-[9px] md:text-[11px] leading-relaxed text-on-surface-variant opacity-50 text-right"
-                id="dynamic-coords">
-                [ LAT: 13.5507 N, LON: 79.9995 E ]<br />
-                LOC: KREA_UNIV<br />
-                SYS.INIT: <span id="sys-time"></span>
-            </div>
-
-            <!-- Corner Metadata (Bottom Left) -->
-            <div
-                class="absolute bottom-[140px] md:bottom-[120px] left-margin-safe font-data-mono text-[9px] md:text-[11px] leading-relaxed text-on-surface-variant opacity-50">
-                STATUS: ACTIVE<br />
-                SYSTEM_STATE: <span class="text-highlight-amber">LEDGER_ACTIVE</span><br />
-                LAST_UPDATED: 2026.07.21
+            <div class="w-full flex justify-end">
+                <div class="font-data-mono text-[10px] sm:text-[11px] leading-relaxed text-on-surface-variant opacity-55 text-right"
+                    id="dynamic-coords">
+                    [ LAT: 13.5507 N, LON: 79.9995 E ]<br />
+                    LOC: KREA_UNIV<br />
+                    SYS.INIT: <span id="sys-time"></span>
+                </div>
             </div>
 
             <!-- Central Typography -->
-            <div class="text-center flex flex-col items-center justify-center max-w-4xl mx-auto z-20">
-                <h2 class="font-headline-md text-6xl md:text-8xl text-primary opacity-90 tracking-wide fade-in-slow">
-                    YUSUF TAHIR</h2>
-                <div class="flex items-center justify-center gap-6 mt-8 fade-in-delayed">
-                    <span class="text-4xl md:text-5xl text-primary opacity-80" style="font-family: 'Amiri', serif;">يوسف
+            <div class="text-center flex flex-col items-center justify-center max-w-4xl mx-auto my-auto py-8 z-20">
+                <h1 class="hero-title font-headline-md text-primary opacity-90 tracking-wide fade-in-slow">
+                    YUSUF TAHIR</h1>
+                <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-6 sm:mt-8 fade-in-delayed">
+                    <span class="hero-arabic text-primary opacity-80" lang="ar" dir="rtl" style="font-family: 'Amiri', serif;">يوسف
                         طاهر</span>
-                    <span class="w-px h-8 bg-on-surface-variant opacity-30"></span>
+                    <span class="w-px h-6 sm:h-8 bg-on-surface-variant opacity-30 hidden sm:inline-block" aria-hidden="true"></span>
                     <span
-                        class="font-data-mono text-xs md:text-sm text-on-surface-variant opacity-60 tracking-[0.3em]">[ˈjuːsʊf
+                        class="font-data-mono text-xs sm:text-sm text-on-surface-variant opacity-60 tracking-[0.2em] sm:tracking-[0.3em]">[ˈjuːsʊf
                         ˈtɑːhɪɾ]</span>
                 </div>
             </div>
 
-            <!-- Scroll Indicator -->
-            <div class="absolute bottom-12 left-0 w-full flex justify-center opacity-40 fade-in-delayed">
-                <div class="flex flex-col items-center">
-                    <span class="font-data-mono text-[10px] tracking-widest mb-3 text-on-surface-variant pl-[0.1em]">SCROLL</span>
-                    <div class="w-px h-16 bg-on-surface-variant overflow-hidden relative">
-                        <div class="absolute top-0 left-0 w-full h-1/2 bg-primary animate-[bounce_2s_infinite]"></div>
+            <!-- Bottom Row: Status + Scroll Indicator -->
+            <div class="w-full flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 relative">
+                <div
+                    class="font-data-mono text-[10px] sm:text-[11px] leading-relaxed text-on-surface-variant opacity-55">
+                    STATUS: ACTIVE<br />
+                    SYSTEM_STATE: <span class="text-highlight-amber">LEDGER_ACTIVE</span><br />
+                    LAST_UPDATED: 2026.12.18
+                </div>
+
+                <div class="self-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 sm:bottom-0 flex flex-col items-center opacity-45 fade-in-delayed">
+                    <span class="font-data-mono text-[10px] tracking-widest mb-2 text-on-surface-variant">SCROLL</span>
+                    <div class="w-px h-10 sm:h-14 bg-on-surface-variant overflow-hidden relative">
+                        <div class="scroll-dot absolute top-0 left-0 w-full h-1/2 bg-primary animate-[bounce_2s_infinite]"></div>
                     </div>
                 </div>
             </div>
@@ -316,291 +441,364 @@
 
         <!-- Intro Section -->
         <section
-            class="min-h-auto md:min-h-[60vh] flex flex-col items-center justify-center relative w-full z-20 px-margin-safe pb-24 pt-4 md:pt-12">
+            class="min-h-auto md:min-h-[50vh] flex flex-col items-center justify-center relative w-full z-20 px-margin-safe pb-16 md:pb-24 pt-4 md:pt-8">
             <div
-                class="content-block text-center max-w-4xl mx-auto bg-background/80 backdrop-blur-xl p-6 md:p-12 rounded-2xl border border-white/5 shadow-2xl">
-                <p class="font-body-reading text-[1.1rem] md:text-4xl leading-relaxed text-primary">
-                    Hey, nice to see you here! I’m double-majoring in Computer Science and Mathematics, with a minor in Physics. 
-                    I have a deep love for research, but since I'm just starting out, my work isn't limited to a single field. 
-                    Right now, I'm exploring random, challenging problems that can be approached from many different angles. 
+                class="content-block text-center max-w-4xl mx-auto bg-background/80 backdrop-blur-xl p-6 sm:p-8 md:p-12 rounded-2xl border border-white/5 shadow-2xl">
+                <p class="intro-copy font-body-reading text-primary">
+                    Hey, nice to see you here! I’m double-majoring in Computer Science and Mathematics at Krea University.
+                    I have a deep love for research, focusing on the theoretical foundations of quantum computing—from quantum algorithms and information to dynamics and variational methods—as well as reproducible research software.
                     If you want to collaborate on something or just want to talk, please reach out (i really love talking to people), and I'd be more than happy to chat!
                 </p>
             </div>
         </section>
 
         <!-- Node 01 Section -->
-        <section class="px-margin-safe py-16 flex flex-col justify-start relative z-20" id="node-01">
+        <section class="px-margin-safe py-10 md:py-16 flex flex-col justify-start relative z-20" id="node-01">
             <div
-                class="max-w-4xl mx-auto w-full content-block bg-background/60 backdrop-blur-xl p-10 md:p-16 rounded-2xl border border-white/5 shadow-2xl">
-                <div class="flex items-center gap-4 mb-8">
-                    <span class="material-symbols-outlined text-highlight-amber">waves</span>
+                class="max-w-4xl mx-auto w-full content-block bg-background/65 backdrop-blur-xl p-5 sm:p-8 md:p-14 rounded-2xl border border-white/5 shadow-2xl">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-highlight-amber" aria-hidden="true">waves</span>
                     <div class="font-data-mono text-[11px] tracking-widest text-highlight-amber">NODE_01</div>
                 </div>
                 <h2
-                    class="font-headline-md text-4xl md:text-5xl text-primary mb-16 tracking-wide border-b border-white/10 pb-8">
-                    NODE_01: RESEARCH & PUBLICATIONS</h2>
+                    class="section-heading font-headline-md text-primary mb-10 md:mb-14 tracking-wide border-b border-white/10 pb-6 md:pb-8">
+                    NODE_01: RESEARCH &amp; PUBLICATIONS</h2>
 
-                <div class="space-y-16">
+                <div class="space-y-12 md:space-y-16">
                     <!-- Paper 1 -->
                     <article
-                        class="group relative border-l border-white/10 pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
+                        class="group relative border-l border-white/10 pl-4 sm:pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
                         <div
                             class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full bg-surface-container border border-white/20 group-hover:bg-highlight-amber transition-colors">
                         </div>
-                        <h3 class="font-headline-md text-2xl md:text-3xl text-primary mb-3">
-                            <span class="text-primary">Universal Gate Synthesis on Qudit Quantum Chips</span>
-                        </h3>
+                        <h3 class="paper-title font-headline-md text-primary mb-3"><a
+                                href="https://github.com/heyitsshoz/QLinear_Attention" target="_blank" rel="noopener noreferrer"
+                                class="hover:underline decoration-white/30 underline-offset-4">Monitored quantum memories from the delta rule</a></h3>
                         <div
-                            class="font-data-mono text-xs text-on-surface-variant mb-6 flex flex-wrap gap-4 opacity-70 items-center">
-                            <span>Manuscript in preparation</span>
-                            <span class="text-white/20">|</span>
-                            <span>Jul 2026</span>
+                            class="font-data-mono text-xs text-on-surface-variant mb-5 flex flex-wrap gap-x-3 gap-y-1.5 opacity-75 items-center">
+                            <span>Submitted to Physical Review A</span>
+                            <span class="text-white/20" aria-hidden="true">|</span>
+                            <span>Dec 2026</span>
+                            <span class="text-white/20" aria-hidden="true">|</span>
+                            <span>Code &amp; Data: <a href="https://github.com/heyitsshoz/QLinear_Attention" target="_blank" rel="noopener noreferrer"
+                                    aria-label="GitHub Repository for Monitored quantum memories from the delta rule"
+                                    class="hover:text-primary transition-colors hover:underline">GitHub Repository</a></span>
                         </div>
-                        <p class="font-body-reading text-lg text-on-surface-variant/90 leading-relaxed mb-4">
-                            Proposed a constructive gate synthesis framework for qudit-based routing, decomposing arbitrary non-local routing instructions into SU(2) subgroup operations. Confined the active state space during transport to prevent leakage to the full SU(d) manifold, suppressing open-system Lindblad relaxation. Demonstrated that multi-commodity routing overhead is reduced from multiplicative spatial congestion to an additive, pipelined latency on multi-level qudit architectures.
+                        <p class="body-copy font-body-reading text-base sm:text-lg text-on-surface-variant/90 leading-relaxed mb-4">
+                            Established an exact correspondence showing that the delta-rule state transition (I &minus; &beta;kk<sup>&top;</sup>) of recurrent sequence models (including Gated DeltaNet, Mamba-2, gated linear attention, and RetNet) is the no-jump propagator of a continuously monitored quantum memory with gain &beta; as detection strength, where unitary reflections (&beta; = 2) encode context under trace preservation. Proved that a (q-qubit, c-bit) quantum memory outperforms a (q+c)-bit classical memory only via incompatible measurements (advantage bounded by inverse critical visibility 1/&lambda;*), achieving an exponential separation on in-context hidden matching with &lceil;log<sub>2</sub> n&rceil; qubits and two bits at O(log n) gates/token versus &Omega;(&radic;n) classical bits (attained by an explicit two-layer DeltaNet). Derived exact measurement-disturbance laws for sequential multi-query reading, proving that gentle reading is optimal among symmetric instruments with &radic;K total-advantage scaling over K queries, and validated predictions via register-level simulations, production DeltaNet kernels, and pre-registered mechanism tests on IBM Quantum (<code class="font-data-mono text-sm">ibm_kingston</code>).
                         </p>
                         <div class="font-data-mono text-xs text-krea-accent/80 tracking-wide mt-4">
-                            > Co-authors: Tahir, Y.*, Kumar, M.* (*Equal contribution)
+                            &gt; Author: Tahir, Y.
                         </div>
                     </article>
 
                     <!-- Paper 2 -->
                     <article
-                        class="group relative border-l border-white/10 pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
+                        class="group relative border-l border-white/10 pl-4 sm:pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
                         <div
                             class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full bg-surface-container border border-white/20 group-hover:bg-highlight-amber transition-colors">
                         </div>
-                        <h3 class="font-headline-md text-2xl md:text-3xl text-primary mb-3">
-                            <span class="text-primary">Physical Feasibility and Decoherence Characterization of Spectral Routing on Qudit Architectures</span>
+                        <h3 class="paper-title font-headline-md text-primary mb-3">
+                            <span class="text-primary">Universal Gate Synthesis on Qudit Quantum Chips</span>
                         </h3>
                         <div
-                            class="font-data-mono text-xs text-on-surface-variant mb-6 flex flex-wrap gap-4 opacity-70 items-center">
-                            <span>Manuscript in preparation</span>
-                            <span class="text-white/20">|</span>
-                            <span>Jul 2026</span>
+                            class="font-data-mono text-xs text-on-surface-variant mb-5 flex flex-wrap gap-x-3 gap-y-1.5 opacity-75 items-center">
+                            <span>Under review at APS Open Science</span>
+                            <span class="text-white/20" aria-hidden="true">|</span>
+                            <span>Nov 2026</span>
                         </div>
-                        <p class="font-body-reading text-lg text-on-surface-variant/90 leading-relaxed mb-4">
-                            Formulated axiomatic design rules (spectral resolvability, transition speed boundaries, open-system coherence) governing candidate physical nodes for swap-free spectral routing. Evaluated spatial congestion scaling and physical feasibility across superconducting circuits, trapped-ion QCCD grids, non-Abelian anyonic braiding, and photonic distributed gate sets, synthesizing a hardware benchmark mapping routing capacity against coherence ceilings.
+                        <p class="body-copy font-body-reading text-base sm:text-lg text-on-surface-variant/90 leading-relaxed mb-4">
+                            Constructed a continuous-time gate set for qudit spectral routing (splitting each d = 2<sup>K+1</sup> qudit into one resident qubit and K bus qubits via a binary isomorphism) from two-level Hamiltonians: single-qudit loads and bus shifts, two-qudit exchange hops, and bus-controlled target rotations. Proved exactness for arbitrary nonlocal controlled-U gates (including interleaved routes with phase-canceling return passes and K-control routed fan-in in single-route depth), network universality (su(d<sup>N</sup>) on N qudits; su(a<sup>N</sup>) with a = 2(k + 1) on single-packet subspaces), and subspace invariance under ladder Lindblad relaxation and dephasing. Designed a deadlock-free space-time router with explicit completion bounds, proved optimal single-route depth 2L + 2 + D(U) without disturbing transit resident qubits, and established via an operator-Schmidt-rank bound an asymptotic separation from &Theta;(M + L) for qubits to &Theta;(M/K + L) for multi-port qudit spectral routing.
                         </p>
                         <div class="font-data-mono text-xs text-krea-accent/80 tracking-wide mt-4">
-                            > Co-authors: Tahir, Y.*, Kumar, M.* (*Equal contribution)
+                            &gt; Author: Tahir, Y.
                         </div>
                     </article>
 
                     <!-- Paper 3 -->
                     <article
-                        class="group relative border-l border-white/10 pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
+                        class="group relative border-l border-white/10 pl-4 sm:pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
                         <div
                             class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full bg-surface-container border border-white/20 group-hover:bg-highlight-amber transition-colors">
                         </div>
-                        <h3 class="font-headline-md text-2xl md:text-3xl text-primary mb-3"><a
-                                href="https://arxiv.org/abs/2606.14447" target="_blank"
+                        <h3 class="paper-title font-headline-md text-primary mb-3"><a
+                                href="https://arxiv.org/abs/2606.14447" target="_blank" rel="noopener noreferrer"
                                 class="hover:underline decoration-white/30 underline-offset-4">Dealing with locality in
                                 QAOA</a></h3>
                         <div
-                            class="font-data-mono text-xs text-on-surface-variant mb-6 flex flex-wrap gap-4 opacity-70 items-center">
-                            <span>Submitted to Quantum</span>
-                            <span class="text-white/20">|</span>
+                            class="font-data-mono text-xs text-on-surface-variant mb-5 flex flex-wrap gap-x-3 gap-y-1.5 opacity-75 items-center">
+                            <span>Under review at Quantum</span>
+                            <span class="text-white/20" aria-hidden="true">|</span>
                             <span>Jun 2026</span>
-                            <span class="text-white/20">|</span>
-                            <span>DOI: <a href="https://doi.org/10.48550/arXiv.2606.14447" target="_blank"
+                            <span class="text-white/20" aria-hidden="true">|</span>
+                            <span class="break-all sm:break-normal">DOI: <a href="https://doi.org/10.48550/arXiv.2606.14447" target="_blank" rel="noopener noreferrer"
                                     class="hover:text-primary transition-colors hover:underline">10.48550/arXiv.2606.14447</a></span>
-                            <span class="text-white/20">|</span>
-                            <span>arXiv: <a href="https://arxiv.org/abs/2606.14447" target="_blank"
+                            <span class="text-white/20" aria-hidden="true">|</span>
+                            <span>arXiv: <a href="https://arxiv.org/abs/2606.14447" target="_blank" rel="noopener noreferrer"
                                     class="hover:text-primary transition-colors hover:underline">2606.14447</a></span>
                         </div>
-                        <p class="font-body-reading text-lg text-on-surface-variant/90 leading-relaxed mb-4">
+                        <p class="body-copy font-body-reading text-base sm:text-lg text-on-surface-variant/90 leading-relaxed mb-4">
                             Proposed a transport-augmented QAOA enriching the mixer with optimized shortcut couplings to
                             collapse effective interaction-graph diameter. Connected optimal shortcut placement to
-                            bounded-diameter graph augmentation via exact finite-depth support recursions.
+                            bounded-diameter graph augmentation via exact finite-depth support recursions, and
+                            demonstrated size-invariant performance improvement for MaxCut on bipartite families and
+                            random trees at shallow depths.
                         </p>
                         <div class="font-data-mono text-xs text-krea-accent/80 tracking-wide mt-4">
-                            > Co-authors: Kumar, M.*, Tahir, Y.* (*Equal contribution)
+                            &gt; Co-authors: <a href="https://drmithileshkumar.github.io/" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors hover:underline">Kumar, M.</a>*, Tahir, Y.* (*Equal contribution)
                         </div>
                     </article>
 
                     <!-- Paper 4 -->
                     <article
-                        class="group relative border-l border-white/10 pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
+                        class="group relative border-l border-white/10 pl-4 sm:pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
                         <div
                             class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full bg-surface-container border border-white/20 group-hover:bg-highlight-amber transition-colors">
                         </div>
-                        <h3 class="font-headline-md text-2xl md:text-3xl text-primary mb-3"><a
-                                href="https://arxiv.org/abs/2604.27015" target="_blank"
+                        <h3 class="paper-title font-headline-md text-primary mb-3"><a
+                                href="https://link.aps.org/doi/10.1103/v3gd-1xhv" target="_blank" rel="noopener noreferrer"
                                 class="hover:underline decoration-white/30 underline-offset-4">Congestion-free routing
                                 on quantum chips</a></h3>
                         <div
-                            class="font-data-mono text-xs text-on-surface-variant mb-6 flex flex-wrap gap-4 opacity-70 items-center">
+                            class="font-data-mono text-xs text-on-surface-variant mb-5 flex flex-wrap gap-x-3 gap-y-1.5 opacity-75 items-center">
                             <span>Phys. Rev. A 114, 012617 (2026)</span>
-                            <span class="text-white/20">|</span>
+                            <span class="text-white/20" aria-hidden="true">|</span>
                             <span>Jul 2026</span>
-                            <span class="text-white/20">|</span>
-                            <span>DOI: <a href="https://doi.org/10.1103/v3gd-1xhv" target="_blank"
+                            <span class="text-white/20" aria-hidden="true">|</span>
+                            <span>DOI: <a href="https://link.aps.org/doi/10.1103/v3gd-1xhv" target="_blank" rel="noopener noreferrer"
                                     class="hover:text-primary transition-colors hover:underline">10.1103/v3gd-1xhv</a></span>
-                            <span class="text-white/20">|</span>
-                            <span>arXiv: <a href="https://arxiv.org/abs/2604.27015" target="_blank"
+                            <span class="text-white/20" aria-hidden="true">|</span>
+                            <span>arXiv: <a href="https://arxiv.org/abs/2604.27015" target="_blank" rel="noopener noreferrer"
                                     class="hover:text-primary transition-colors hover:underline">2604.27015</a></span>
                         </div>
-                        <p class="font-body-reading text-lg text-on-surface-variant/90 leading-relaxed mb-4">
+                        <p class="body-copy font-body-reading text-base sm:text-lg text-on-surface-variant/90 leading-relaxed mb-4">
                             Designed a swap-free routing framework using orthogonal spectral buses to transport control
                             information without moving the computational state. Proved decodability, reversibility, and
                             correctness for CNOT and Boolean fan-in operations, supported by Cirq and QuTiP simulations.
                         </p>
-                        <div class="font-data-mono text-xs text-krea-accent/80 tracking-wide mt-4">
-                            > Led research formulation, mathematical proofs, and Cirq/QuTiP simulations.
+                        <div class="font-data-mono text-xs text-krea-accent/80 tracking-wide mt-4 space-y-1">
+                            <div>&gt; Co-authors: <a href="https://drmithileshkumar.github.io/" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors hover:underline">Kumar, M.</a>, Tahir, Y., <a href="https://varundaiya.in/" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors hover:underline">Daiya, V.</a>, Mattaparthi, S., Shaurya, A.</div>
+                            <div>&gt; Led research formulation, mathematical proofs, analytical calculations, Cirq/QuTiP simulations, and manuscript preparation.</div>
                         </div>
                     </article>
 
                     <!-- Paper 5 -->
                     <article
-                        class="group relative border-l border-white/10 pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
+                        class="group relative border-l border-white/10 pl-4 sm:pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
                         <div
                             class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full bg-surface-container border border-white/20 group-hover:bg-highlight-amber transition-colors">
                         </div>
-                        <h3 class="font-headline-md text-2xl md:text-3xl text-primary mb-3"><a
-                                href="https://github.com/QuantumAmplification/ampamp" target="_blank"
+                        <h3 class="paper-title font-headline-md text-primary mb-3"><a
+                                href="https://github.com/QuantumAmplification/ampamp" target="_blank" rel="noopener noreferrer"
                                 class="hover:underline decoration-white/30 underline-offset-4">ampamp: A Comprehensive Python Library for Quantum Amplitude Amplification and QSVT</a></h3>
                         <div
-                            class="font-data-mono text-xs text-on-surface-variant mb-6 flex flex-wrap gap-4 opacity-70 items-center">
+                            class="font-data-mono text-xs text-on-surface-variant mb-5 flex flex-wrap gap-x-3 gap-y-1.5 opacity-75 items-center">
                             <span>Under review at SciPost Physics Codebases</span>
-                            <span class="text-white/20">|</span>
+                            <span class="text-white/20" aria-hidden="true">|</span>
                             <span>May 2026</span>
-                            <span class="text-white/20">|</span>
-                            <span><a href="https://github.com/QuantumAmplification/ampamp" target="_blank"
+                            <span class="text-white/20" aria-hidden="true">|</span>
+                            <span><a href="https://github.com/QuantumAmplification/ampamp" target="_blank" rel="noopener noreferrer"
+                                    aria-label="GitHub Repository for ampamp"
                                     class="hover:text-primary transition-colors hover:underline">GitHub
                                     Repository</a></span>
                         </div>
-                        <p class="font-body-reading text-lg text-on-surface-variant/90 leading-relaxed mb-4">
+                        <p class="body-copy font-body-reading text-base sm:text-lg text-on-surface-variant/90 leading-relaxed mb-4">
                             Presented a Python library for quantum amplitude amplification, QSVT, and circuit-analysis
                             workflows. Provided engines for Grover search, fixed-point and oblivious amplification,
-                            distributed partitioning, and polynomial synthesis.
+                            distributed partitioning, variable-time models, and polynomial synthesis, detailing public
+                            classes, inputs, outputs, and examples for reusable quantum-algorithm engineering studies.
                         </p>
+                        <div class="font-data-mono text-xs text-krea-accent/80 tracking-wide mt-4">
+                            &gt; Co-authors: <a href="https://drmithileshkumar.github.io/" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors hover:underline">Kumar, M.</a>*, <a href="https://varundaiya.in/" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors hover:underline">Daiya, V.</a>*, Tahir, Y.* (*Equal contribution)
+                        </div>
                     </article>
 
                     <!-- Paper 6 -->
                     <article
-                        class="group relative border-l border-white/10 pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
+                        class="group relative border-l border-white/10 pl-4 sm:pl-6 md:pl-10 hover:border-highlight-amber/50 transition-colors duration-500">
                         <div
                             class="absolute -left-[5px] top-2 w-[9px] h-[9px] rounded-full bg-surface-container border border-white/20 group-hover:bg-highlight-amber transition-colors">
                         </div>
-                        <h3 class="font-headline-md text-2xl md:text-3xl text-primary mb-3"><a
-                                href="https://doi.org/10.5281/zenodo.20054981" target="_blank"
+                        <h3 class="paper-title font-headline-md text-primary mb-3"><a
+                                href="https://doi.org/10.5281/zenodo.20054981" target="_blank" rel="noopener noreferrer"
                                 class="hover:underline decoration-white/30 underline-offset-4">Amplitude Amplification
                                 Algorithms</a></h3>
                         <div
-                            class="font-data-mono text-xs text-on-surface-variant mb-6 flex flex-wrap gap-4 opacity-70 items-center">
+                            class="font-data-mono text-xs text-on-surface-variant mb-5 flex flex-wrap gap-x-3 gap-y-1.5 opacity-75 items-center">
                             <span>Submitted to npj Quantum Information</span>
-                            <span class="text-white/20">|</span>
+                            <span class="text-white/20" aria-hidden="true">|</span>
                             <span>May 2026</span>
-                            <span class="text-white/20">|</span>
-                            <span>DOI: <a href="https://doi.org/10.5281/zenodo.20054981" target="_blank"
+                            <span class="text-white/20" aria-hidden="true">|</span>
+                            <span class="break-all sm:break-normal">DOI: <a href="https://doi.org/10.5281/zenodo.20054981" target="_blank" rel="noopener noreferrer"
                                     class="hover:text-primary transition-colors hover:underline">10.5281/zenodo.20054981</a></span>
                         </div>
-                        <p class="font-body-reading text-lg text-on-surface-variant/90 leading-relaxed mb-4">
+                        <p class="body-copy font-body-reading text-base sm:text-lg text-on-surface-variant/90 leading-relaxed mb-4">
                             Formulated a unified mathematical formalism tracing quantum amplitude amplification from
                             Grover's algorithm to the Quantum Singular Value Transformation (QSVT) framework. Introduced
-                            a variational template for amplitude amplification based on parameterized phase rotations.
+                            a variational template for amplitude amplification based on parameterized phase rotations,
+                            and created a <a href="https://quantumamplification.github.io/ampamp/" target="_blank" rel="noopener noreferrer"
+                                class="text-primary/90 underline decoration-white/30 underline-offset-4 hover:text-primary transition-colors">companion website</a>
+                            hosting interactive visualizations and implementation details.
                         </p>
+                        <div class="font-data-mono text-xs text-krea-accent/80 tracking-wide mt-4">
+                            &gt; Co-authors: <a href="https://drmithileshkumar.github.io/" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors hover:underline">Kumar, M.</a>*, Tahir, Y.*, <a href="https://varundaiya.in/" target="_blank" rel="noopener noreferrer" class="hover:text-primary transition-colors hover:underline">Daiya, V.</a>* (*Equal contribution)
+                        </div>
                     </article>
                 </div>
             </div>
         </section>
 
         <!-- Node 02 Section -->
-        <section class="px-margin-safe py-16 flex flex-col justify-start relative z-20" id="node-02">
+        <section class="px-margin-safe py-10 md:py-16 flex flex-col justify-start relative z-20" id="node-02">
             <div class="max-w-4xl mx-auto w-full content-block">
-                <div class="flex items-center gap-4 mb-8">
-                    <span class="material-symbols-outlined text-krea-accent">account_tree</span>
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-krea-accent" aria-hidden="true">account_tree</span>
                     <div class="font-data-mono text-[11px] tracking-widest text-krea-accent">NODE_02</div>
                 </div>
-                <h2 class="font-headline-md text-4xl md:text-5xl text-primary mb-12 tracking-wide">NODE_02: ENGINEERING
-                    & PROJECTS</h2>
+                <h2 class="section-heading font-headline-md text-primary mb-8 md:mb-12 tracking-wide">NODE_02: ENGINEERING
+                    &amp; PROJECTS</h2>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Project 1 -->
-                    <a href="https://github.com/QCOREbeta/engine" target="_blank"
-                        class="block bg-surface-container/40 p-8 rounded-xl border border-white/5 hover:bg-surface-container/80 hover:border-white/20 transition-all duration-300 group backdrop-blur-sm">
-                        <div class="flex justify-between items-start mb-4">
-                            <h3 class="font-data-mono text-xl text-primary">QCore</h3>
-                            <span
-                                class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">arrow_outward</span>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Project 1: QCore -->
+                    <article
+                        class="bg-surface-container/40 p-6 sm:p-8 rounded-xl border border-white/5 hover:bg-surface-container/80 hover:border-white/20 transition-all duration-300 group backdrop-blur-sm flex flex-col">
+                        <div class="flex justify-between items-start gap-4 mb-3">
+                            <h3 class="font-data-mono text-xl text-primary">
+                                <a href="https://github.com/QCOREbeta/engine" target="_blank" rel="noopener noreferrer"
+                                    class="hover:underline decoration-white/30 underline-offset-4">QCore</a>
+                            </h3>
+                            <a href="https://github.com/QCOREbeta/engine" target="_blank" rel="noopener noreferrer"
+                                aria-label="Open QCore repository"
+                                class="text-on-surface-variant group-hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+                            </a>
                         </div>
                         <div class="font-data-mono text-xs text-krea-accent mb-4 tracking-wide">Quantum-Classical
-                            Compiler Engine</div>
-                        <p class="font-body-reading text-[16px] text-on-surface-variant/80 leading-relaxed">
-                            Independently developing a backend-agnostic quantum compiler. Built a Rust-based frontend
-                            featuring real intermediate representation (IR), kernel decomposition, replay tracing, and a
-                            verification-heavy CPU-first execution pipeline.
+                            Programming Language &amp; Verified Compiler</div>
+                        <p class="body-copy font-body-reading text-[15px] sm:text-[16px] text-on-surface-variant/85 leading-relaxed">
+                            Independently designing a quantum-classical systems language (<code class="font-data-mono text-xs">.qc</code>) and pure-Rust compiler toolchain (<code class="font-data-mono text-xs">qcorec build</code>) covering static verification, circuit optimization, fault-tolerance resource estimation, multi-backend simulation, and native compilation. Features a four-stage verification pipeline (CompSystem, MathSystem with ZX-calculus and interval math, PhysSystem, ExecSystem) and tamper-evident BLAKE3-256 cryptographic receipts.
                         </p>
-                    </a>
+                    </article>
 
-                    <!-- Project 2 -->
-                    <a href="https://quantumamplification.github.io/ampamp/" target="_blank"
-                        class="block bg-surface-container/40 p-8 rounded-xl border border-white/5 hover:bg-surface-container/80 hover:border-white/20 transition-all duration-300 group backdrop-blur-sm">
-                        <div class="flex justify-between items-start mb-4">
-                            <h3 class="font-data-mono text-xl text-primary">ampamp</h3>
-                            <span
-                                class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">arrow_outward</span>
+                    <!-- Project 2: ampamp -->
+                    <article
+                        class="bg-surface-container/40 p-6 sm:p-8 rounded-xl border border-white/5 hover:bg-surface-container/80 hover:border-white/20 transition-all duration-300 group backdrop-blur-sm flex flex-col">
+                        <div class="flex justify-between items-start gap-4 mb-3">
+                            <h3 class="font-data-mono text-xl text-primary">
+                                <a href="https://quantumamplification.github.io/ampamp/" target="_blank" rel="noopener noreferrer"
+                                    class="hover:underline decoration-white/30 underline-offset-4">ampamp</a>
+                            </h3>
+                            <a href="https://quantumamplification.github.io/ampamp/" target="_blank" rel="noopener noreferrer"
+                                aria-label="Open ampamp documentation website"
+                                class="text-on-surface-variant group-hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+                            </a>
                         </div>
                         <div class="font-data-mono text-xs text-krea-accent mb-4 tracking-wide">Amplitude Amplification
-                            Tooling</div>
-                        <p class="font-body-reading text-[16px] text-on-surface-variant/80 leading-relaxed">
-                            Co-authored a Python library to build, inspect, profile, and validate quantum workflows.
-                            Packaged Grover search, fixed-point schedules, and QSVT/QSP helpers behind a compact
-                            research API.
+                            Tooling for Python</div>
+                        <p class="body-copy font-body-reading text-[15px] sm:text-[16px] text-on-surface-variant/85 leading-relaxed">
+                            Co-authored a Python library (with <a href="https://varundaiya.in/" target="_blank" rel="noopener noreferrer" class="text-primary/90 underline decoration-white/30 underline-offset-4 hover:text-primary transition-colors">V. Daiya</a>) to build, inspect, profile, and validate quantum amplification workflows. Packaged Grover search, fixed-point schedules, oracle construction, variable-time models, and QSVT/QSP helpers with integrated diagnostics and transpilation profiling behind a compact research API.
                         </p>
-                    </a>
+                    </article>
 
-                    <!-- Project 3 -->
-                    <a href="https://github.com/heyitsshoz/ratemyprof/tree/main/RateMyProfKrea" target="_blank"
-                        class="block bg-surface-container/40 p-8 rounded-xl border border-white/5 hover:bg-surface-container/80 hover:border-white/20 transition-all duration-300 group backdrop-blur-sm">
-                        <div class="flex justify-between items-start mb-4">
-                            <h3 class="font-data-mono text-xl text-primary">RateMyProf Krea</h3>
-                            <span
-                                class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">arrow_outward</span>
+                    <!-- Project 3: Qchaos -->
+                    <article
+                        class="bg-surface-container/40 p-6 sm:p-8 rounded-xl border border-white/5 hover:bg-surface-container/80 hover:border-white/20 transition-all duration-300 group backdrop-blur-sm flex flex-col">
+                        <div class="flex justify-between items-start gap-4 mb-3">
+                            <h3 class="font-data-mono text-xl text-primary">
+                                <a href="https://github.com/heyitsshoz/Qchaos" target="_blank" rel="noopener noreferrer"
+                                    class="hover:underline decoration-white/30 underline-offset-4">Qchaos</a>
+                            </h3>
+                            <a href="https://github.com/heyitsshoz/Qchaos" target="_blank" rel="noopener noreferrer"
+                                aria-label="Open Qchaos repository"
+                                class="text-on-surface-variant group-hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+                            </a>
                         </div>
-                        <div class="font-data-mono text-xs text-krea-accent mb-4 tracking-wide">Full-Stack Web
-                            Application</div>
-                        <p class="font-body-reading text-[16px] text-on-surface-variant/80 leading-relaxed">
-                            Developing a centralized student review platform using Next.js, Express.js, and Supabase.
-                            Features real-time aggregated analytics, secure Google OAuth, and an administrative
-                            moderation panel.
+                        <div class="font-data-mono text-xs text-krea-accent mb-4 tracking-wide">Parity-Sector
+                            Kicked-Rotor Simulation Engine</div>
+                        <p class="body-copy font-body-reading text-[15px] sm:text-[16px] text-on-surface-variant/85 leading-relaxed">
+                            Built for Wasserstein-distance quantum chaos research at Peking University (<em>Phys. Rev. E</em> 103, 042209). Independently reproduced kicked-rotor benchmark results to 10<sup>&minus;11</sup> precision per packet and ported into the authors' updated repository to recompute corrected Fig. 5(b) values for a forthcoming erratum.
                         </p>
-                    </a>
+                    </article>
 
-                    <!-- Project 4 -->
-                    <a href="https://github.com/heyitsshoz/krea-parcel-scanner" target="_blank"
-                        class="block bg-surface-container/40 p-8 rounded-xl border border-white/5 hover:bg-surface-container/80 hover:border-white/20 transition-all duration-300 group backdrop-blur-sm">
-                        <div class="flex justify-between items-start mb-4">
-                            <h3 class="font-data-mono text-xl text-primary">Krea Parcel Scanner</h3>
-                            <span
-                                class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors">arrow_outward</span>
+                    <!-- Project 4: RateMyProf Krea -->
+                    <article
+                        class="bg-surface-container/40 p-6 sm:p-8 rounded-xl border border-white/5 hover:bg-surface-container/80 hover:border-white/20 transition-all duration-300 group backdrop-blur-sm flex flex-col">
+                        <div class="flex justify-between items-start gap-4 mb-3">
+                            <h3 class="font-data-mono text-xl text-primary">
+                                <a href="https://ratemyprofkrea.vercel.app" target="_blank" rel="noopener noreferrer"
+                                    class="hover:underline decoration-white/30 underline-offset-4">RateMyProf Krea</a>
+                            </h3>
+                            <a href="https://ratemyprofkrea.vercel.app" target="_blank" rel="noopener noreferrer"
+                                aria-label="Open RateMyProf Krea live web application"
+                                class="text-on-surface-variant group-hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+                            </a>
                         </div>
-                        <div class="font-data-mono text-xs text-krea-accent mb-4 tracking-wide">Real-time Management
-                            System</div>
-                        <p class="font-body-reading text-[16px] text-on-surface-variant/80 leading-relaxed">
+                        <div class="font-data-mono text-xs text-krea-accent mb-4 tracking-wide">Student Professor
+                            Review Platform</div>
+                        <p class="body-copy font-body-reading text-[15px] sm:text-[16px] text-on-surface-variant/85 leading-relaxed">
+                            Built and deployed a full-stack web application (Next.js, Express.js, Supabase) for Krea University providing centralized, searchable, and anonymous academic reviews with real-time aggregated analytics, Google OAuth, role-based access control, and an administrative moderation panel. Live at <a href="https://ratemyprofkrea.vercel.app" target="_blank" rel="noopener noreferrer" class="font-data-mono text-xs text-primary/90 underline decoration-white/30 underline-offset-4 hover:text-primary transition-colors">ratemyprofkrea.vercel.app</a>.
+                        </p>
+                    </article>
+
+                    <!-- Project 5: Krea Parcel Scanner -->
+                    <article
+                        class="bg-surface-container/40 p-6 sm:p-8 rounded-xl border border-white/5 hover:bg-surface-container/80 hover:border-white/20 transition-all duration-300 group backdrop-blur-sm flex flex-col">
+                        <div class="flex justify-between items-start gap-4 mb-3">
+                            <h3 class="font-data-mono text-xl text-primary">
+                                <a href="https://github.com/heyitsshoz/krea-parcel-scanner" target="_blank" rel="noopener noreferrer"
+                                    class="hover:underline decoration-white/30 underline-offset-4">Krea Parcel Scanner</a>
+                            </h3>
+                            <a href="https://github.com/heyitsshoz/krea-parcel-scanner" target="_blank" rel="noopener noreferrer"
+                                aria-label="Open Krea Parcel Scanner repository"
+                                class="text-on-surface-variant group-hover:text-primary transition-colors">
+                                <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+                            </a>
+                        </div>
+                        <div class="font-data-mono text-xs text-krea-accent mb-4 tracking-wide">Real-Time Parcel
+                            Management System</div>
+                        <p class="body-copy font-body-reading text-[15px] sm:text-[16px] text-on-surface-variant/85 leading-relaxed">
                             Digitizing campus security workflows by engineering a real-time parcel management system
-                            using Firebase. Integrates QR code scanning and OCR-based name extraction to automate
-                            delivery processing.
+                            using Firebase Firestore. Integrates QR code scanning, OCR-based name extraction, and
+                            automated weekly CSV archival across Dispatch and Delivery interfaces; under administrative
+                            review for campus deployment.
                         </p>
-                    </a>
+                    </article>
+
+                    <!-- Project 6: Strategic Development Proposal -->
+                    <article
+                        class="bg-surface-container/40 p-6 sm:p-8 rounded-xl border border-white/5 hover:bg-surface-container/80 hover:border-white/20 transition-all duration-300 group backdrop-blur-sm flex flex-col">
+                        <div class="flex justify-between items-start gap-4 mb-3">
+                            <h3 class="font-data-mono text-xl text-primary">Strategic Development Proposal</h3>
+                        </div>
+                        <div class="font-data-mono text-xs text-krea-accent mb-4 tracking-wide">Institutional Roadmap
+                            for Krea University</div>
+                        <p class="body-copy font-body-reading text-[15px] sm:text-[16px] text-on-surface-variant/85 leading-relaxed">
+                            Authored an independent strategic roadmap outlining a multi-pronged framework for
+                            institutional development across academic excellence, research culture, industry
+                            integration, and visibility. Submitted to university leadership, resulting in detailed
+                            written feedback from the Vice Chancellor and active follow-up correspondence.
+                        </p>
+                    </article>
                 </div>
             </div>
         </section>
 
         <!-- Node 03 Section -->
-        <section class="px-margin-safe py-16 flex flex-col justify-start relative z-20" id="node-03">
+        <section class="px-margin-safe py-10 md:py-16 flex flex-col justify-start relative z-20" id="node-03">
             <div
-                class="max-w-4xl mx-auto w-full content-block bg-background/60 backdrop-blur-xl p-10 md:p-16 rounded-2xl border border-white/5 shadow-2xl">
-                <div class="flex items-center gap-4 mb-8">
-                    <span class="material-symbols-outlined text-primary/60">category</span>
+                class="max-w-4xl mx-auto w-full content-block bg-background/65 backdrop-blur-xl p-5 sm:p-8 md:p-14 rounded-2xl border border-white/5 shadow-2xl">
+                <div class="flex items-center gap-3 mb-6">
+                    <span class="material-symbols-outlined text-primary/60" aria-hidden="true">category</span>
                     <div class="font-data-mono text-[11px] tracking-widest text-primary/60">NODE_03</div>
                 </div>
                 <h2
-                    class="font-headline-md text-4xl md:text-5xl text-primary mb-12 tracking-wide border-b border-white/10 pb-8">
-                    NODE_03: ACADEMIA & SKILLS</h2>
+                    class="section-heading font-headline-md text-primary mb-10 md:mb-12 tracking-wide border-b border-white/10 pb-6 md:pb-8">
+                    NODE_03: ACADEMIA &amp; SKILLS</h2>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-16">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14">
                     <div class="space-y-12">
                         <div>
                             <h3
@@ -610,9 +808,9 @@
                                 <div>
                                     <div class="font-headline-md text-2xl text-primary mb-1">Krea University</div>
                                     <div class="font-data-mono text-xs text-on-surface-variant opacity-70 mb-2">2025 –
-                                        2029 (Expected)</div>
+                                        2029 (Expected) | GPA: 9.07</div>
                                     <p class="font-body-reading text-lg text-on-surface-variant/90 leading-relaxed">
-                                        Double Major: Computer Science and Mathematics, Minor: Physics.
+                                        Double Major: Computer Science and Mathematics.
                                     </p>
                                 </div>
                             </div>
@@ -622,47 +820,92 @@
                             <h3
                                 class="font-data-mono text-lg text-primary mb-6 tracking-widest uppercase border-l-2 border-krea-accent pl-4">
                                 Work Experience</h3>
-                            <div class="space-y-6">
-                                <div>
-                                    <div class="font-headline-md text-2xl text-primary mb-1">Researcher</div>
-                                    <div class="font-data-mono text-xs text-on-surface-variant opacity-70 mb-2">Jul 2026
-                                        – Present | Peking University</div>
-                                    <p class="font-body-reading text-lg text-on-surface-variant/90 leading-relaxed">
-                                        Under Prof. Biao Wu. Collaborating on theoretical research at the interface of quantum dynamics and relativity. Analyzing Wasserstein-based physical distance and developing mathematical formulations to study quantum dynamics in curved spacetime.
-                                    </p>
-                                </div>
+                            <div class="space-y-8">
                                 <div>
                                     <div class="font-headline-md text-2xl text-primary mb-1">Undergraduate Researcher
                                     </div>
                                     <div class="font-data-mono text-xs text-on-surface-variant opacity-70 mb-2">Feb 2026
                                         – Present | Krea University</div>
                                     <p class="font-body-reading text-lg text-on-surface-variant/90 leading-relaxed">
-                                        Under Prof. Mithilesh Kumar. Conducting research in quantum algorithms, routing,
-                                        amplitude amplification, and variational computing.
+                                        Under <a href="https://drmithileshkumar.github.io/" target="_blank" rel="noopener noreferrer" class="text-primary underline decoration-white/30 underline-offset-4 hover:decoration-primary transition-colors">Prof. Mithilesh Kumar</a>. Conducting research in quantum algorithms, quantum routing,
+                                        amplitude amplification, and variational quantum computing. Formulating theoretical
+                                        frameworks, deriving mathematical proofs, validating implementations in Cirq,
+                                        Qiskit, and QuTiP, and co-authoring manuscripts and open-source libraries.
+                                    </p>
+                                </div>
+                                <div>
+                                    <div class="font-headline-md text-2xl text-primary mb-1">Researcher</div>
+                                    <div class="font-data-mono text-xs text-on-surface-variant opacity-70 mb-2">Jul 2026
+                                        – Dec 2026 | Peking University</div>
+                                    <p class="font-body-reading text-lg text-on-surface-variant/90 leading-relaxed">
+                                        Under <a href="https://www.phy.pku.edu.cn/wubiao/English/Home.htm" target="_blank" rel="noopener noreferrer" class="text-primary underline decoration-white/30 underline-offset-4 hover:decoration-primary transition-colors">Prof. Biao Wu</a>. Collaborated with Zhenduo Wang on Wasserstein-distance quantum chaos (<em>Phys. Rev. E</em> 103, 042209). Independently reproduced kicked-rotor benchmark results (Fig. 5(d)) to 10<sup>&minus;11</sup> precision per packet, identified code defects affecting long-time Floquet averages, wave packets near q = 0, and the Fig. 5(b) range, and built the parity-sector kicked-rotor simulation engine <a href="https://github.com/heyitsshoz/Qchaos" target="_blank" rel="noopener noreferrer" class="text-primary underline decoration-white/30 underline-offset-4 hover:decoration-primary transition-colors">Qchaos</a>, ported into the authors' updated repository for a forthcoming erratum.
                                     </p>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div>
-                        <h3
-                            class="font-data-mono text-lg text-primary mb-6 tracking-widest uppercase border-l-2 border-highlight-amber pl-4">
-                            Technical Repertoire</h3>
-                        <div class="space-y-4">
-                            <div>
-                                <div class="font-data-mono text-sm text-primary mb-1">Programming Languages</div>
-                                <p class="font-body-reading text-lg text-on-surface-variant/80">C++ (Advanced), Python
-                                    (Advanced), Rust (Proficient)</p>
+                    <div class="space-y-12">
+                        <div>
+                            <h3
+                                class="font-data-mono text-lg text-primary mb-6 tracking-widest uppercase border-l-2 border-highlight-amber pl-4">
+                                Research Interests</h3>
+                            <p class="font-body-reading text-lg text-on-surface-variant/85 leading-relaxed">
+                                Amplitude Amplification, Computer Vision, Machine Learning Theory, Mathematical Oracles,
+                                Natural Language Processing, Quantum Machine Learning, and Quantum Variational
+                                Algorithms.
+                            </p>
+                        </div>
+
+                        <div>
+                            <h3
+                                class="font-data-mono text-lg text-primary mb-6 tracking-widest uppercase border-l-2 border-highlight-amber pl-4">
+                                Technical Repertoire</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <div class="font-data-mono text-sm text-primary mb-1">Programming</div>
+                                    <p class="font-body-reading text-lg text-on-surface-variant/80">C++ (Advanced), Python
+                                        (Advanced), Rust (Proficient)</p>
+                                </div>
+                                <div>
+                                    <div class="font-data-mono text-sm text-primary mb-1">Quantum</div>
+                                    <p class="font-body-reading text-lg text-on-surface-variant/80">Cirq, Qiskit, QuTiP</p>
+                                </div>
+                                <div>
+                                    <div class="font-data-mono text-sm text-primary mb-1">Libraries &amp; Frameworks</div>
+                                    <p class="font-body-reading text-lg text-on-surface-variant/80">NumPy, Pandas,
+                                        Matplotlib, PyTorch, TensorFlow</p>
+                                </div>
+                                <div>
+                                    <div class="font-data-mono text-sm text-primary mb-1">Tools</div>
+                                    <p class="font-body-reading text-lg text-on-surface-variant/80">Git, Linux, terminal
+                                        workflows</p>
+                                </div>
+                                <div>
+                                    <div class="font-data-mono text-sm text-primary mb-1">Languages</div>
+                                    <p class="font-body-reading text-lg text-on-surface-variant/80">English, Hindi, Urdu
+                                        (Native)</p>
+                                </div>
                             </div>
-                            <div>
-                                <div class="font-data-mono text-sm text-primary mb-1">Quantum Tools</div>
-                                <p class="font-body-reading text-lg text-on-surface-variant/80">Cirq, Qiskit, QuTiP</p>
-                            </div>
-                            <div>
-                                <div class="font-data-mono text-sm text-primary mb-1">Frameworks & Libraries</div>
-                                <p class="font-body-reading text-lg text-on-surface-variant/80">PyTorch, TensorFlow,
-                                    NumPy, Pandas, Next.js</p>
+                        </div>
+
+                        <div>
+                            <h3
+                                class="font-data-mono text-lg text-primary mb-6 tracking-widest uppercase border-l-2 border-krea-accent pl-4">
+                                Extracurriculars</h3>
+                            <div class="space-y-5">
+                                <div>
+                                    <div class="font-data-mono text-sm text-primary mb-1">Volunteer Tutor for Underprivileged Children <span class="text-on-surface-variant/60 text-xs">(2024)</span></div>
+                                    <p class="font-body-reading text-base text-on-surface-variant/80 leading-relaxed">
+                                        Taught mathematics and science to 15–20 Grade 5 students from nearby underserved communities.
+                                    </p>
+                                </div>
+                                <div>
+                                    <div class="font-data-mono text-sm text-primary mb-1">Entrepreneurial Experience <span class="text-on-surface-variant/60 text-xs">(2023 – Present)</span></div>
+                                    <p class="font-body-reading text-base text-on-surface-variant/80 leading-relaxed">
+                                        Contributed to two early-stage startup projects involving merchandising and computational skincare products across planning, outreach, web design, finances, and early operations.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -673,31 +916,38 @@
 
     <!-- Footer -->
     <footer
-        class="relative w-full flex flex-col md:flex-row justify-between items-center px-margin-safe py-16 z-10 opacity-0 transition-opacity duration-1000 bg-transparent border-t border-white/5"
+        class="content-block relative w-full flex flex-col md:flex-row justify-between items-center gap-6 px-margin-safe py-12 md:py-16 z-10 bg-transparent border-t border-white/5"
         id="site-footer">
-        <div class="font-data-mono text-xs text-on-surface-variant opacity-50 mb-6 md:mb-0">
+        <div class="font-data-mono text-xs text-on-surface-variant opacity-55 text-center md:text-left">
             © 2026 YUSUF TAHIR<br />
-            <span class="text-[10px] opacity-75">LAST UPDATED: JULY 21, 2026</span>
+            <span class="text-[10px] opacity-75">LAST UPDATED: DECEMBER 18, 2026</span>
         </div>
-        <nav class="flex gap-8 flex-wrap justify-center">
-            <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-50 hover:text-primary transition-colors"
-                href="mailto:yusuf_tahir.sias25@krea.ac.in">CONTACT</a>
-            <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-50 hover:text-primary transition-colors"
-                href="https://scholar.google.com/citations?hl=en&user=Ff4yDuoAAAAJ" target="_blank">SCHOLAR</a>
-            <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-50 hover:text-primary transition-colors"
-                href="https://github.com/heyitsshoz" target="_blank">GITHUB</a>
-            <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-50 hover:text-primary transition-colors"
-                href="https://linkedin.com/in/yusuftahir" target="_blank">LINKEDIN</a>
-            <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-50 hover:text-primary transition-colors"
-                href="cv.pdf" target="_blank">CV</a>
-        </nav>
+        <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-8">
+            <nav class="flex gap-x-6 gap-y-3 flex-wrap justify-center" aria-label="External links">
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="mailto:yusuf_tahir.sias25@krea.ac.in">CONTACT</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="https://scholar.google.com/citations?hl=en&amp;user=Ff4yDuoAAAAJ" target="_blank" rel="noopener noreferrer">SCHOLAR</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="https://orcid.org/0009-0005-6915-0714" target="_blank" rel="noopener noreferrer">ORCID</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="https://github.com/heyitsshoz" target="_blank" rel="noopener noreferrer">GITHUB</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="https://linkedin.com/in/yusuftahir" target="_blank" rel="noopener noreferrer">LINKEDIN</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="cv.pdf" target="_blank" rel="noopener noreferrer">CV</a>
+            </nav>
+            <button id="motion-toggle" type="button"
+                class="font-data-mono text-[10px] tracking-widest uppercase text-on-surface-variant/60 hover:text-primary border border-white/10 hover:border-white/30 rounded px-3 py-1.5 min-h-[36px] transition-colors">
+                Pause motion
+            </button>
+        </div>
     </footer>
 
     <script>
         // Scroll effects and visibility
         let lastScrollY = window.scrollY;
         const topNav = document.getElementById('top-nav');
-        const footer = document.getElementById('site-footer');
         const contentBlocks = document.querySelectorAll('.content-block');
 
         // Intersection Observer for content fade-in
@@ -707,17 +957,19 @@
                     entry.target.classList.add('visible');
                 }
             });
-        }, { threshold: 0.1 });
+        }, { threshold: 0.05 });
 
         contentBlocks.forEach(block => observer.observe(block));
 
-        // Scroll event listener for complex narrative coalescing and header/footer logic
-        // Scrollspy for sidebar
+        // Scrollspy for sidebar & header backdrop
         const sections = document.querySelectorAll('section[id^="node-"]');
         const navLinks = document.querySelectorAll('aside nav a[href^="#node-"]');
 
-        window.addEventListener('scroll', () => {
+        function handleScroll() {
             const currentScrollY = window.scrollY;
+
+            // Header backdrop once scrolled past top
+            topNav.classList.toggle('scrolled', currentScrollY > 40);
 
             // Scrollspy logic
             let current = '';
@@ -729,19 +981,18 @@
             });
 
             navLinks.forEach(link => {
-                // reset to inactive
                 link.classList.remove('text-primary', "before:content-['>']", 'before:mr-2');
                 link.classList.add('text-on-surface-variant', 'opacity-30', 'hover:opacity-100');
 
-                // set active if matches
                 if (current && link.getAttribute('href') === `#${current}`) {
                     link.classList.remove('text-on-surface-variant', 'opacity-30', 'hover:opacity-100');
                     link.classList.add('text-primary', "before:content-['>']", 'before:mr-2');
                 }
             });
 
-            // 1. Header Visibility
-            if (currentScrollY > lastScrollY && currentScrollY > 100) {
+            // Header auto-hide on downward scroll (keep visible if menu open)
+            const menuOpen = document.getElementById('mobile-menu')?.classList.contains('open');
+            if (!menuOpen && currentScrollY > lastScrollY && currentScrollY > 120) {
                 topNav.style.opacity = '0';
                 topNav.style.pointerEvents = 'none';
             } else {
@@ -749,18 +1000,18 @@
                 topNav.style.pointerEvents = 'auto';
             }
 
-            // 2. Footer Visibility
-            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 200) {
-                footer.style.opacity = '1';
-            }
-
             lastScrollY = currentScrollY;
-        });
+        }
 
-        // Generative Canvas Simulation
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        handleScroll();
+
+        // Generative Canvas Simulation (with reduced-motion, visibility & user pause support)
         const canvas = document.getElementById('quantum-canvas');
         const ctx = canvas.getContext('2d');
-        const coordsElement = document.getElementById('dynamic-coords');
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let motionPaused = prefersReducedMotion;
+        let rafId = null;
 
         let width, height;
         let targetMouseX = window.innerWidth / 2;
@@ -776,6 +1027,7 @@
             canvas.height = window.innerHeight;
             width = canvas.width;
             height = canvas.height;
+            if (motionPaused) drawFrame();
         }
 
         function getWarpedCoordinates(x, y, noise, scrollVelocity) {
@@ -796,8 +1048,8 @@
             const dy = mouseY - warpedY;
             const dist = Math.sqrt(dx * dx + dy * dy);
 
-            let effectRadius = Math.max(width, height) * 0.3;
-            let pullStrengthBase = 120;
+            const effectRadius = Math.max(width, height) * 0.3;
+            const pullStrengthBase = 120;
 
             if (dist < effectRadius && dist > 0) {
                 const normalizedDist = dist / effectRadius;
@@ -813,8 +1065,7 @@
             return { x: warpedX, y: warpedY };
         }
 
-        function animate() {
-            // Increased from 0.05 to 0.4 to remove tracking lag while keeping micro-smoothness
+        function drawFrame() {
             mouseX += (targetMouseX - mouseX) * 0.4;
             mouseY += (targetMouseY - mouseY) * 0.4;
 
@@ -824,7 +1075,7 @@
             const scrollVelocity = Math.abs(scrollDiff);
             const scrollDepth = currentScroll / (document.body.offsetHeight - window.innerHeight || 1);
 
-            ctx.fillStyle = 'rgba(20, 19, 19, 0.2)';
+            ctx.fillStyle = motionPaused ? '#141313' : 'rgba(20, 19, 19, 0.2)';
             ctx.fillRect(0, 0, width, height);
 
             time += 0.002 + (scrollVelocity * 0.0001);
@@ -833,23 +1084,23 @@
             ctx.lineWidth = 1;
 
             let strokeColor = 'rgba(255, 255, 255, 0.08)';
-            let spacing = window.innerWidth < 768 ? 30 : 40;
+            let spacing = window.innerWidth < 768 ? 36 : 40;
             let amplitude = window.innerWidth < 768 ? 10 : 30;
             let phaseFreq = 0.005;
 
             if (scrollDepth > 0.2 && scrollDepth < 0.5) {
-                spacing = window.innerWidth < 768 ? 35 : 50;
+                spacing = window.innerWidth < 768 ? 42 : 50;
                 strokeColor = 'rgba(141, 153, 174, 0.15)';
                 amplitude = window.innerWidth < 768 ? 5 : 15;
             } else if (scrollDepth >= 0.5) {
-                spacing = (window.innerWidth < 768 ? 40 : 60) + (scrollDepth * 20);
+                spacing = (window.innerWidth < 768 ? 46 : 60) + (scrollDepth * 20);
                 strokeColor = `rgba(229, 181, 103, ${0.05 + scrollDepth * 0.05})`;
                 phaseFreq = 0.01 + (scrollDepth * 0.01);
                 amplitude = (window.innerWidth < 768 ? 15 : 40) + (Math.sin(time * 2) * 20);
             }
 
             const cols = Math.floor(width / spacing) + 15;
-            const rows = Math.floor(height / spacing) + 15; // +15 to cover the updraft shift
+            const rows = Math.floor(height / spacing) + 15;
             const offsetX = (width - ((cols - 1) * spacing)) / 2;
 
             for (let y = 0; y < rows; y++) {
@@ -889,7 +1140,7 @@
 
                     const sparkChance = (scrollVelocity > 2 || pt.y < height * 0.2) ? 0.995 : 0.999;
 
-                    if (Math.random() > sparkChance || (distToMouse < 150 && Math.random() > 0.95)) {
+                    if (!motionPaused && (Math.random() > sparkChance || (distToMouse < 150 && Math.random() > 0.95))) {
                         ctx.fillStyle = scrollDepth > 0.5 ? 'rgba(255, 255, 255, 0.15)' : 'rgba(229, 181, 103, 0.15)';
                         ctx.beginPath();
                         const stretch = Math.max(1, (currentScroll * 0.005) * (height / Math.max(1, pt.y)));
@@ -899,9 +1150,34 @@
                 }
                 ctx.stroke();
             }
-
-            requestAnimationFrame(animate);
         }
+
+        function animate() {
+            if (motionPaused || document.hidden) {
+                rafId = null;
+                return;
+            }
+            drawFrame();
+            rafId = requestAnimationFrame(animate);
+        }
+
+        const motionToggle = document.getElementById('motion-toggle');
+        function syncMotionToggle() {
+            if (!motionToggle) return;
+            motionToggle.textContent = motionPaused ? 'Play motion' : 'Pause motion';
+        }
+        syncMotionToggle();
+        if (motionToggle) {
+            motionToggle.addEventListener('click', () => {
+                motionPaused = !motionPaused;
+                syncMotionToggle();
+                if (!motionPaused && !rafId) animate();
+            });
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && !motionPaused && !rafId) animate();
+        });
 
         window.addEventListener('resize', resize);
         window.addEventListener('mousemove', (e) => {
@@ -909,26 +1185,42 @@
             targetMouseY = e.clientY;
         });
         window.addEventListener('touchmove', (e) => {
-            targetMouseX = e.touches[0].clientX;
-            targetMouseY = e.touches[0].clientY;
+            if (e.touches[0]) {
+                targetMouseX = e.touches[0].clientX;
+                targetMouseY = e.touches[0].clientY;
+            }
         }, { passive: true });
         window.addEventListener('mouseout', () => { targetMouseX = window.innerWidth / 2; targetMouseY = window.innerHeight / 2; });
         window.addEventListener('touchend', () => { targetMouseX = window.innerWidth / 2; targetMouseY = window.innerHeight / 2; });
 
-        // Hamburger menu
+        // Hamburger menu (properly resets bars, scroll lock, and Escape support)
         const hamburger = document.getElementById('hamburger');
         const mobileMenu = document.getElementById('mobile-menu');
         const bar1 = document.getElementById('bar1'), bar2 = document.getElementById('bar2'), bar3 = document.getElementById('bar3');
+        function setMenuOpen(isOpen) {
+            if (!mobileMenu || !hamburger) return;
+            mobileMenu.classList.toggle('open', isOpen);
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+            hamburger.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+            bar1.style.transform = isOpen ? 'translateY(7px) rotate(45deg)' : '';
+            bar2.style.opacity = isOpen ? '0' : '1';
+            bar3.style.transform = isOpen ? 'translateY(-7px) rotate(-45deg)' : '';
+            bar3.style.width = isOpen ? '1.5rem' : '1rem';
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+            if (isOpen) {
+                topNav.style.opacity = '1';
+                topNav.style.pointerEvents = 'auto';
+            }
+        }
         if (hamburger) {
-            hamburger.addEventListener('click', () => {
-                const isOpen = mobileMenu.classList.toggle('open');
-                hamburger.setAttribute('aria-expanded', isOpen);
-                bar1.style.transform = isOpen ? 'translateY(6px) rotate(45deg)' : '';
-                bar2.style.opacity = isOpen ? '0' : '1';
-                bar3.style.transform = isOpen ? 'translateY(-6px) rotate(-45deg)' : '';
-                bar3.style.width = isOpen ? '1.5rem' : '1rem';
+            hamburger.addEventListener('click', () => setMenuOpen(!mobileMenu.classList.contains('open')));
+            document.querySelectorAll('#mobile-menu a').forEach(a => a.addEventListener('click', () => setMenuOpen(false)));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+                    setMenuOpen(false);
+                    hamburger.focus();
+                }
             });
-            document.querySelectorAll('#mobile-menu a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
         }
 
         // Auto-sync system time
@@ -948,7 +1240,8 @@
         setInterval(updateSysTime, 1000);
 
         resize();
-        animate();
+        drawFrame();
+        if (!motionPaused) animate();
     </script>
 </body>
 

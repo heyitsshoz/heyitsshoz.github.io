@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <title>MATHEMATICS - YUSUF TAHIR</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
@@ -43,6 +43,24 @@
         body {
             background-color: #141313;
             color: #e5e2e1;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        :where(a:any-link, button):focus-visible {
+            outline: 2px solid #e5b567;
+            outline-offset: 3px;
+            border-radius: 3px;
+        }
+
+        #top-nav {
+            padding-top: max(1rem, env(safe-area-inset-top));
+        }
+
+        .page-heading {
+            font-size: clamp(2rem, 1.3rem + 3vw, 3.75rem);
+            line-height: 1.15;
+            text-wrap: balance;
         }
 
         ::-webkit-scrollbar {
@@ -60,20 +78,19 @@
 
         #mobile-menu {
             display: none; position: fixed; inset: 0; z-index: 49;
-            background: rgba(20,19,19,0.97); backdrop-filter: blur(20px);
-            flex-direction: column; justify-content: center; align-items: center; gap: 2.5rem;
+            background: rgba(20,19,19,0.97); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            flex-direction: column; justify-content: center; align-items: center; gap: 1.75rem;
+            padding: 5rem 1.5rem 3rem; overflow-y: auto;
         }
         #mobile-menu.open { display: flex; }
         #hamburger { display: none; }
-        
+
         @media (max-width: 767px) {
             #hamburger { display: flex; }
-            .px-margin-safe { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
-            h1 { font-size: 2.2rem !important; line-height: 1.1 !important; }
-            main { padding-top: 14vh !important; }
+            .px-margin-safe { padding-left: 1.25rem !important; padding-right: 1.25rem !important; }
         }
-        @media (min-width: 768px) and (max-width: 1024px) {
-            .px-margin-safe { padding-left: 4vw !important; padding-right: 4vw !important; }
+        @media (min-width: 768px) and (max-width: 1279px) {
+            .px-margin-safe { padding-left: 5vw !important; padding-right: 5vw !important; }
         }
     </style>
 </head>
@@ -89,25 +106,25 @@
     <!-- Mobile Menu Overlay -->
     <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation Menu">
         <a href="index.html" class="font-display-lg text-3xl text-primary tracking-tighter border-b border-primary pb-1">Y. TAHIR</a>
-        <nav class="flex flex-col items-center gap-6 mt-4">
+        <nav class="flex flex-col items-center gap-6 mt-4" aria-label="Mobile">
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-on-surface-variant opacity-60" href="physics.html">PHYSICS</a>
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-on-surface-variant opacity-60" href="cs.html">COMPUTER SCIENCE</a>
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-primary border-b border-primary pb-1" href="mathematics.html">MATHEMATICS</a>
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-on-surface-variant opacity-60" href="prose.html">PROSE</a>
-            <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-krea-accent mt-4" href="cv.pdf" target="_blank">VIEW CV &nearr;</a>
+            <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-krea-accent mt-4" href="cv.pdf" target="_blank" rel="noopener noreferrer">VIEW CV &nearr;</a>
         </nav>
-        <a href="index.html" class="font-data-mono text-xs text-on-surface-variant opacity-40 mt-6">&larr; BACK TO LEDGER</a>
+        <a href="index.html" class="font-data-mono text-xs text-on-surface-variant opacity-50 mt-4">&larr; BACK TO LEDGER</a>
     </div>
 
     <!-- TopAppBar -->
     <header
-        class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-safe pt-6 pb-4 transition-all duration-700 bg-transparent"
+        class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-safe pb-4 transition-all duration-700 bg-background/80 backdrop-blur-md border-b border-white/5"
         id="top-nav">
         <div class="flex items-center gap-8">
             <a href="index.html"
                 class="font-display-lg text-xl md:text-3xl text-primary tracking-tighter hover:opacity-70 transition-opacity">Y.
                 TAHIR</a>
-            <nav class="hidden md:flex gap-8 items-end pb-1">
+            <nav class="hidden md:flex gap-8 items-end pb-1" aria-label="Primary">
                 <a class="font-data-mono text-xs uppercase tracking-[0.2em] text-on-surface-variant opacity-40 hover:opacity-100 transition-opacity duration-500 hover:tracking-widest transition-all duration-700 ease-in-out"
                     href="physics.html">PHYSICS</a>
                 <a class="font-data-mono text-xs uppercase tracking-[0.2em] text-on-surface-variant opacity-40 hover:opacity-100 transition-opacity duration-500 hover:tracking-widest transition-all duration-700 ease-in-out"
@@ -120,7 +137,7 @@
         </div>
         <div class="flex items-center gap-4">
             <a href="index.html" class="font-data-mono text-xs text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity hidden md:block">&larr; BACK TO LEDGER</a>
-            <button id="hamburger" class="flex flex-col gap-1.5 p-2 z-50" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+            <button id="hamburger" type="button" class="flex flex-col items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] p-2 z-50" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
                 <span class="block w-6 h-px bg-primary transition-all duration-300" id="bar1"></span>
                 <span class="block w-6 h-px bg-primary transition-all duration-300" id="bar2"></span>
                 <span class="block w-4 h-px bg-primary transition-all duration-300" id="bar3"></span>
@@ -129,14 +146,14 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-grow flex flex-col relative z-10 px-margin-safe pt-[20vh] pb-32">
+    <main class="flex-grow flex flex-col relative z-10 px-margin-safe pt-28 sm:pt-32 md:pt-36 pb-24 sm:pb-32">
         <div class="max-w-4xl mx-auto w-full">
-            <div class="flex items-center gap-4 mb-8">
-                <span class="material-symbols-outlined text-primary/60">architecture</span>
-                <div class="font-data-mono text-[11px] tracking-widest text-primary/60">SUBJECT_MATTER</div>
+            <div class="flex items-center gap-4 mb-6">
+                <span class="material-symbols-outlined text-primary/60" aria-hidden="true">architecture</span>
+                <div class="font-data-mono text-xs tracking-widest text-primary/60">SUBJECT_MATTER</div>
             </div>
             <h1
-                class="font-headline-md text-5xl md:text-6xl text-primary mb-12 tracking-wide border-b border-white/10 pb-8">
+                class="page-heading font-headline-md text-primary mb-10 tracking-wide border-b border-white/10 pb-8">
                 MATHEMATICS</h1>
 
             <article class="prose prose-invert prose-lg font-body-reading text-on-surface-variant/90 leading-relaxed">
@@ -147,9 +164,28 @@
         </div>
     </main>
 
+    <!-- Footer -->
+    <footer class="relative w-full flex flex-col md:flex-row justify-between items-center gap-6 px-margin-safe py-10 md:py-12 z-10 bg-transparent border-t border-white/5">
+        <div class="font-data-mono text-xs text-on-surface-variant opacity-55 text-center md:text-left">&copy; 2026 YUSUF TAHIR</div>
+        <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-7">
+            <nav class="flex gap-x-5 gap-y-2 flex-wrap justify-center" aria-label="External links">
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1" href="mailto:yusuf_tahir.sias25@krea.ac.in">CONTACT</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1" href="https://scholar.google.com/citations?hl=en&amp;user=Ff4yDuoAAAAJ" target="_blank" rel="noopener noreferrer">SCHOLAR</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1" href="https://orcid.org/0009-0005-6915-0714" target="_blank" rel="noopener noreferrer">ORCID</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1" href="https://github.com/heyitsshoz" target="_blank" rel="noopener noreferrer">GITHUB</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1" href="https://linkedin.com/in/yusuftahir" target="_blank" rel="noopener noreferrer">LINKEDIN</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1" href="cv.pdf" target="_blank" rel="noopener noreferrer">CV</a>
+            </nav>
+            <button id="motion-toggle" type="button" class="font-data-mono text-[10px] tracking-widest uppercase text-on-surface-variant/60 hover:text-primary border border-white/10 hover:border-white/30 rounded px-3 py-1.5 min-h-[36px] transition-colors">Pause motion</button>
+        </div>
+    </footer>
+
     <script>
         const canvas = document.getElementById('math-canvas');
         const ctx = canvas.getContext('2d');
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let motionPaused = prefersReducedMotion;
+        let rafId = null;
 
         let width, height;
         let nodes = [];
@@ -163,7 +199,7 @@
             height = canvas.height;
 
             nodes = [];
-            const nodeCount = Math.floor((width * height) / (width < 768 ? 12000 : 9000));
+            const nodeCount = Math.floor((width * height) / (width < 768 ? 14000 : 9500));
             for (let i = 0; i < nodeCount; i++) {
                 nodes.push({
                     x: Math.random() * width,
@@ -173,17 +209,20 @@
                     radius: Math.random() * 1.5 + 0.8
                 });
             }
+            if (motionPaused) drawFrame(false);
         }
 
-        function animate() {
+        function drawFrame(advance) {
             ctx.clearRect(0, 0, width, height);
 
-            nodes.forEach(node => {
-                node.x += node.vx;
-                node.y += node.vy;
-                if (node.x < 0 || node.x > width) node.vx *= -1;
-                if (node.y < 0 || node.y > height) node.vy *= -1;
-            });
+            if (advance) {
+                nodes.forEach(node => {
+                    node.x += node.vx;
+                    node.y += node.vy;
+                    if (node.x < 0 || node.x > width) node.vx *= -1;
+                    if (node.y < 0 || node.y > height) node.vy *= -1;
+                });
+            }
 
             ctx.lineWidth = 1;
             for (let i = 0; i < nodes.length; i++) {
@@ -214,18 +253,41 @@
             }
 
             nodes.forEach(node => {
-                ctx.fillStyle = `rgba(255, 255, 255, ${0.4 + Math.random() * 0.6})`;
+                ctx.fillStyle = `rgba(255, 255, 255, ${advance ? 0.4 + Math.random() * 0.6 : 0.65})`;
                 ctx.beginPath();
                 ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
                 ctx.fill();
             });
-
-            requestAnimationFrame(animate);
         }
+
+        function animate() {
+            if (motionPaused || document.hidden) {
+                rafId = null;
+                return;
+            }
+            drawFrame(true);
+            rafId = requestAnimationFrame(animate);
+        }
+
+        const motionToggle = document.getElementById('motion-toggle');
+        function syncMotionToggle() {
+            if (motionToggle) motionToggle.textContent = motionPaused ? 'Play motion' : 'Pause motion';
+        }
+        syncMotionToggle();
+        if (motionToggle) {
+            motionToggle.addEventListener('click', () => {
+                motionPaused = !motionPaused;
+                syncMotionToggle();
+                if (!motionPaused && !rafId) animate();
+            });
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && !motionPaused && !rafId) animate();
+        });
 
         window.addEventListener('resize', resize);
         window.addEventListener('mousemove', (e) => { mouseX = e.clientX; mouseY = e.clientY; });
-        window.addEventListener('touchmove', (e) => { mouseX = e.touches[0].clientX; mouseY = e.touches[0].clientY; }, { passive: true });
+        window.addEventListener('touchmove', (e) => { if (e.touches[0]) { mouseX = e.touches[0].clientX; mouseY = e.touches[0].clientY; } }, { passive: true });
         window.addEventListener('mouseout', () => { mouseX = -1000; mouseY = -1000; });
         window.addEventListener('touchend', () => { mouseX = -1000; mouseY = -1000; });
 
@@ -233,20 +295,31 @@
         const hamburger = document.getElementById('hamburger');
         const mobileMenu = document.getElementById('mobile-menu');
         const bar1 = document.getElementById('bar1'), bar2 = document.getElementById('bar2'), bar3 = document.getElementById('bar3');
+        function setMenuOpen(isOpen) {
+            if (!mobileMenu || !hamburger) return;
+            mobileMenu.classList.toggle('open', isOpen);
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+            hamburger.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+            bar1.style.transform = isOpen ? 'translateY(7px) rotate(45deg)' : '';
+            bar2.style.opacity = isOpen ? '0' : '1';
+            bar3.style.transform = isOpen ? 'translateY(-7px) rotate(-45deg)' : '';
+            bar3.style.width = isOpen ? '1.5rem' : '1rem';
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        }
         if (hamburger) {
-            hamburger.addEventListener('click', () => {
-                const isOpen = mobileMenu.classList.toggle('open');
-                hamburger.setAttribute('aria-expanded', isOpen);
-                bar1.style.transform = isOpen ? 'translateY(6px) rotate(45deg)' : '';
-                bar2.style.opacity = isOpen ? '0' : '1';
-                bar3.style.transform = isOpen ? 'translateY(-6px) rotate(-45deg)' : '';
-                bar3.style.width = isOpen ? '1.5rem' : '1rem';
+            hamburger.addEventListener('click', () => setMenuOpen(!mobileMenu.classList.contains('open')));
+            document.querySelectorAll('#mobile-menu a').forEach(a => a.addEventListener('click', () => setMenuOpen(false)));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+                    setMenuOpen(false);
+                    hamburger.focus();
+                }
             });
-            document.querySelectorAll('#mobile-menu a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
         }
 
         resize();
-        animate();
+        drawFrame(false);
+        if (!motionPaused) animate();
     </script>
 </body>
 

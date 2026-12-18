@@ -3,8 +3,8 @@
 
 <head>
     <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>PROSE - YUSUF TAHIR</title>
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
+    <title>PROSE &amp; POEMS — YUSUF TAHIR</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
         href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&display=swap"
@@ -21,6 +21,7 @@
                 extend: {
                     "colors": {
                         "surface-container-lowest": "#0e0e0e",
+                        "surface-container": "#201f1f",
                         "background": "#141313",
                         "on-background": "#e5e2e1",
                         "primary": "#ffffff",
@@ -40,9 +41,41 @@
         }
     </script>
     <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
             background-color: #141313;
             color: #e5e2e1;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        :where(a:any-link, button, input):focus-visible {
+            outline: 2px solid #e5b567;
+            outline-offset: 3px;
+            border-radius: 3px;
+        }
+
+        .visually-hidden:where(:not(:focus-within, :active)) {
+            position: absolute !important;
+            clip-path: inset(50%) !important;
+            overflow: hidden !important;
+            width: 1px !important;
+            height: 1px !important;
+            margin: -1px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            white-space: nowrap !important;
+        }
+
+        #top-nav {
+            padding-top: max(1rem, env(safe-area-inset-top));
+        }
+
+        section[id] {
+            scroll-margin-top: 6rem;
         }
 
         ::-webkit-scrollbar {
@@ -58,56 +91,136 @@
             border-radius: 3px;
         }
 
+        ::-webkit-scrollbar-thumb:hover {
+            background: #8d99ae;
+        }
+
+        .poem-heading {
+            font-size: clamp(1.9rem, 1.25rem + 2.8vw, 3.5rem);
+            line-height: 1.15;
+            text-wrap: balance;
+            overflow-wrap: break-word;
+        }
+
+        .poem-body {
+            max-width: 65ch;
+            font-size: clamp(1.06rem, 0.98rem + 0.35vw, 1.28rem);
+            line-height: 1.88;
+            text-wrap: pretty;
+            overflow-wrap: break-word;
+        }
+
+        .stanza + .stanza {
+            margin-top: 1.65rem;
+        }
+
+        /* 1px Reading Progress Hairline */
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #e5b567;
+            transform-origin: left center;
+            transform: scaleX(0);
+            z-index: 60;
+            pointer-events: none;
+        }
+
+        @supports (animation-timeline: scroll()) {
+            @media (prefers-reduced-motion: no-preference) {
+                .reading-progress {
+                    animation: readingProgress linear both;
+                    animation-timeline: scroll(root);
+                }
+            }
+        }
+
+        @keyframes readingProgress {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+
         #mobile-menu {
-            display: none; position: fixed; inset: 0; z-index: 49;
-            background: rgba(20,19,19,0.97); backdrop-filter: blur(20px);
-            flex-direction: column; justify-content: center; align-items: center; gap: 2.5rem;
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 49;
+            background: rgba(20, 19, 19, 0.97);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 1.75rem;
+            padding: 5rem 1.5rem 3rem;
+            overflow-y: auto;
         }
-        #mobile-menu.open { display: flex; }
-        #hamburger { display: none; }
-        
+
+        #mobile-menu.open {
+            display: flex;
+        }
+
+        #hamburger {
+            display: none;
+        }
+
         @media (max-width: 767px) {
-            #hamburger { display: flex; }
-            .px-margin-safe { padding-left: 1.5rem !important; padding-right: 1.5rem !important; }
-            h1 { font-size: 3rem !important; line-height: 1.1 !important; }
-            main { padding-top: 14vh !important; }
+            #hamburger {
+                display: flex;
+            }
+            .px-margin-safe {
+                padding-left: 1.25rem !important;
+                padding-right: 1.25rem !important;
+            }
         }
-        @media (min-width: 768px) and (max-width: 1024px) {
-            .px-margin-safe { padding-left: 4vw !important; padding-right: 4vw !important; }
+
+        @media (min-width: 768px) and (max-width: 1279px) {
+            .px-margin-safe {
+                padding-left: 5vw !important;
+                padding-right: 5vw !important;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
         }
     </style>
 </head>
 
 <body
-    class="bg-background text-on-background antialiased min-h-screen flex flex-col relative selection:bg-surface-variant selection:text-primary">
+    class="bg-background text-on-background antialiased min-h-screen flex flex-col relative selection:bg-surface-container selection:text-primary">
 
     <!-- Dynamic Background -->
     <div class="fixed inset-0 w-full h-full z-0 overflow-hidden bg-background pointer-events-none">
-        <canvas id="prose-canvas" class="w-full h-full opacity-70 mix-blend-screen"></canvas>
+        <canvas id="prose-canvas" class="w-full h-full opacity-50 mix-blend-screen"></canvas>
     </div>
 
     <!-- Mobile Menu Overlay -->
     <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation Menu">
         <a href="index.html" class="font-display-lg text-3xl text-primary tracking-tighter border-b border-primary pb-1">Y. TAHIR</a>
-        <nav class="flex flex-col items-center gap-6 mt-4">
+        <nav class="flex flex-col items-center gap-6 mt-4" aria-label="Mobile">
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-on-surface-variant opacity-60" href="physics.html">PHYSICS</a>
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-on-surface-variant opacity-60" href="cs.html">COMPUTER SCIENCE</a>
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-on-surface-variant opacity-60" href="mathematics.html">MATHEMATICS</a>
             <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-primary border-b border-primary pb-1" href="prose.html">PROSE</a>
-            <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-krea-accent mt-4" href="cv.pdf" target="_blank">VIEW CV &nearr;</a>
+            <a class="font-data-mono text-sm uppercase tracking-[0.2em] text-krea-accent mt-4" href="cv.pdf" target="_blank" rel="noopener noreferrer">VIEW CV &nearr;</a>
         </nav>
-        <a href="index.html" class="font-data-mono text-xs text-on-surface-variant opacity-40 mt-6">&larr; BACK TO LEDGER</a>
+        <a href="index.html" class="font-data-mono text-xs text-on-surface-variant opacity-50 mt-4">&larr; BACK TO LEDGER</a>
     </div>
 
     <!-- TopAppBar -->
     <header
-        class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-safe pt-6 pb-4 transition-all duration-700 bg-transparent"
+        class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-safe pb-4 transition-all duration-700 bg-background/80 backdrop-blur-md border-b border-white/5"
         id="top-nav">
         <div class="flex items-center gap-8">
             <a href="index.html"
                 class="font-display-lg text-xl md:text-3xl text-primary tracking-tighter hover:opacity-70 transition-opacity">Y.
                 TAHIR</a>
-            <nav class="hidden md:flex gap-8 items-end pb-1">
+            <nav class="hidden md:flex gap-8 items-end pb-1" aria-label="Primary">
                 <a class="font-data-mono text-xs uppercase tracking-[0.2em] text-on-surface-variant opacity-40 hover:opacity-100 transition-opacity duration-500 hover:tracking-widest transition-all duration-700 ease-in-out"
                     href="physics.html">PHYSICS</a>
                 <a class="font-data-mono text-xs uppercase tracking-[0.2em] text-on-surface-variant opacity-40 hover:opacity-100 transition-opacity duration-500 hover:tracking-widest transition-all duration-700 ease-in-out"
@@ -120,7 +233,7 @@
         </div>
         <div class="flex items-center gap-4">
             <a href="index.html" class="font-data-mono text-xs text-on-surface-variant opacity-60 hover:opacity-100 transition-opacity hidden md:block">&larr; BACK TO LEDGER</a>
-            <button id="hamburger" class="flex flex-col gap-1.5 p-2 z-50" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+            <button id="hamburger" type="button" class="flex flex-col items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] p-2 z-50" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
                 <span class="block w-6 h-px bg-primary transition-all duration-300" id="bar1"></span>
                 <span class="block w-6 h-px bg-primary transition-all duration-300" id="bar2"></span>
                 <span class="block w-4 h-px bg-primary transition-all duration-300" id="bar3"></span>
@@ -129,27 +242,754 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-grow flex flex-col relative z-10 px-margin-safe pt-[20vh] pb-32">
+    <main class="flex-grow flex flex-col relative z-10 px-margin-safe pt-28 sm:pt-32 md:pt-36 pb-24 sm:pb-32">
         <div class="max-w-4xl mx-auto w-full">
-            <div class="flex items-center gap-4 mb-8">
-                <span class="material-symbols-outlined text-on-surface-variant/60">menu_book</span>
-                <div class="font-data-mono text-[11px] tracking-widest text-on-surface-variant/60">SUBJECT_MATTER</div>
+            <div class="flex items-center gap-3 mb-5">
+                <span class="material-symbols-outlined text-highlight-amber/80" aria-hidden="true">menu_book</span>
+                <div class="font-data-mono text-xs tracking-widest text-highlight-amber/85">POEMS // 25 PIECES</div>
             </div>
-            <h1
-                class="font-headline-md text-5xl md:text-6xl text-primary mb-12 tracking-wide border-b border-white/10 pb-8">
-                PROSE</h1>
+            <h1 class="poem-heading font-headline-md text-primary mb-5 tracking-wide">
+                PROSE &amp; POEMS
+            </h1>
+            <p class="font-body-reading text-base sm:text-lg text-on-surface-variant/80 leading-relaxed max-w-2xl mb-10">
+                A collection of poems, late-night drafts, and verse experiments. Select any piece below to read it on its own page.
+            </p>
 
-            <article class="prose prose-invert prose-lg font-body-reading text-on-surface-variant/90 leading-relaxed">
-                <p class="font-data-mono text-sm tracking-widest opacity-70">
-                    [ WILL UPDATE SOON! ]
-                </p>
-            </article>
+            <!-- Search & Filter Bar -->
+            <div class="flex flex-col sm:flex-row gap-3 sm:items-center justify-between mb-8 pb-8 border-b border-white/10">
+                <div class="relative flex-1 max-w-md">
+                    <label for="poem-search" class="visually-hidden">Search poems by title or line</label>
+                    <span class="material-symbols-outlined text-on-surface-variant/45 text-[18px] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                    <input id="poem-search" type="search" placeholder="Search title or verse..."
+                        class="w-full bg-surface-container/60 border border-white/10 focus:border-highlight-amber/60 focus:ring-0 rounded-lg pl-10 pr-4 py-2.5 min-h-[44px] font-data-mono text-xs text-primary placeholder:text-on-surface-variant/45 transition-colors" />
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" data-filter-btn="all" aria-pressed="true"
+                        class="font-data-mono text-xs tracking-wider px-3.5 py-2 min-h-[40px] rounded-lg border border-highlight-amber/60 bg-surface-container/80 text-primary transition-colors">
+                        All (25)
+                    </button>
+                    <button type="button" data-filter-btn="noted" aria-pressed="false"
+                        class="font-data-mono text-xs tracking-wider px-3.5 py-2 min-h-[40px] rounded-lg border border-white/10 text-on-surface-variant/70 hover:text-primary transition-colors">
+                        Notes &amp; Drafts (5)
+                    </button>
+                </div>
+            </div>
+            <p id="poem-filter-status" class="font-data-mono text-[11px] tracking-widest text-on-surface-variant/50 mb-6" aria-live="polite">
+                Showing all 25 poems
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                <a href="poems/a-thousand-nights.html" data-poem-card data-search="01 a thousand nights let the stars fall, let the heavens break, / there&#x27;s nowhere else i&#x27;d rather stay.  let the stars fall, let the heavens break,
+there&#x27;s nowhere else i&#x27;d rather stay.
+while galaxies burn above our heads,
+i&#x27;ll count the breaths you take instead.
+
+i&#x27;d steal a little bite from the curve of your ear,
+just to hear that laughter i hold so dear.
+and bury my face where your shoulders meet,
+w" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">01</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">A Thousand Nights</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Let the stars fall, let the heavens break, / There&#x27;s nowhere else I&#x27;d rather stay.
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/ultramarine-abyss.html" data-poem-card data-search="02 ultramarine abyss is it the sky that i see, / or is it the ocean that&#x27;s captivating me?  is it the sky that i see,
+or is it the ocean that&#x27;s captivating me?
+rifts in that universe,
+holding so much within.
+
+it&#x27;s a cosmos in itself,
+but why does it rain there?
+who stirred up trouble in the heavens,
+causing them to palpitate?
+
+let it be waves with an end in sight,
+let them be cosmic waves," data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">02</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Ultramarine Abyss</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Is it the sky that I see, / or is it the ocean that&#x27;s captivating me?
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/the-moon-is-red-today.html" data-poem-card data-search="03 the moon is red today what revealed his stain? / what caused it?  what revealed his stain?
+what caused it?
+was it the blood spilled
+when you looked at me,
+or did he shy away
+from your beauty,
+a beauty unmatched?
+
+or was his pride humbled
+by one who outshone him,
+a being he couldn&#x27;t rival,
+a presence he could not eclipse?
+
+does it happen so rarely
+that he grows thi" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">03</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">The Moon Is Red Today</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            What revealed his stain? / What caused it?
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/through-the-window.html" data-poem-card data-search="04 through the window looking through the window, / hoping for him to look back,  looking through the window,
+hoping for him to look back,
+a version of him, an age of his
+but who is he in this crowd?
+
+my eyes are getting tired,
+fog is taking over the world.
+can i talk to him once more?
+if i can&#x27;t, please do convey my apologies.
+
+there were a lot of promises,
+there was a lot of ho" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">04</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Through the Window</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Looking through the window, / hoping for him to look back,
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/a-wonderful-fate.html" data-poem-card data-search="05 a wonderful fate i want to love you, / then why is it so hard on me?  i want to love you,
+then why is it so hard on me?
+then why is it that i can&#x27;t bring myself close to you?
+then what&#x27;s this growing unease inside me?
+
+is it me giving too much?
+but then, who am i if not it?
+what else can i give you, how much?
+there&#x27;s nothing in my chest if not it.
+
+or is it you, slowl" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">05</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">A Wonderful Fate</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            i want to love you, / then why is it so hard on me?
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/pursuit-of-haught.html" data-poem-card data-search="06 pursuit of haught will i get love or will i not / or its just am i too much in haught?  will i get love or will i not
+or its just am i too much in haught?
+then, ends when this the pursuit of haught?
+ends it when i&#x27;m in grave or naught?
+
+if it is the grave,
+am i even that brave?
+will love me they the creatures of grave?
+for who i was or just another one in there brave?
+
+what is it that " data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">06</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Pursuit of Haught</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            will I get love or will i not / or its just am i too much In haught?
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/no-one-knows-im-home.html" data-poem-card data-search="07 no one knows i’m home the pipes sing softly in the dark / blue light trembling on the sheets  the pipes sing softly in the dark
+blue light trembling on the sheets
+someone’s running down the hallway
+someone’s life is passing me
+
+there’s a moon caught in the window
+like a coin that’s gone astray
+and the voices in the corridor
+are getting further away
+
+i’ve been watching the door handle
+waiting" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">07</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">No One Knows I’m Home</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            The pipes sing softly in the dark / Blue light trembling on the sheets
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/beyond-the-reach-of-death.html" data-poem-card data-search="08 beyond the reach of death i see the silver in your hair, / the gentle maps time has drawn upon your face;  i see the silver in your hair,
+the gentle maps time has drawn upon your face;
+and they whisper that your beauty fades.
+
+let them whisper.
+
+i have forgotten the hour we first met,
+yet every memory of you
+still breathes with the freshness of yesterday.
+
+what know they of beauty?
+
+this flesh was always" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">08</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Beyond the Reach of Death</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            I see the silver in your hair, / the gentle maps time has drawn upon your face;
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/cracked-vessel.html" data-poem-card data-search="09 cracked vessel autumn leaves are falling, / so are my hopes.  autumn leaves are falling,
+so are my hopes.
+distant people clattering,
+and i still stand by this road.
+
+why are you so brown, o leaf?
+didn’t they pour themselves upon you as rain?
+i guess i’m blue and grey too,
+too much in grief and too much in pain.
+
+your memory hits me like a breeze,
+yet why does " data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">09</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Cracked Vessel</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Autumn leaves are falling, / so are my hopes.
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/the-tide-still-runs-sharp.html" data-poem-card data-search="10 the tide still runs sharp hiding like the moon behind the clouds, / which direction are you in? with a failed attempt to write it in old english, hehe. hiding like the moon behind the clouds,
+which direction are you in?
+i can&#x27;t seem to reach you;
+the fog&#x27;s too dense to see.
+
+are you even there, behind those clouds,
+or am i on the other side of the horizon?
+what if you find your own sun,
+and all i&#x27;m left with are tides
+reaching for what they cannot " data-noted="true"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">10</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">The Tide Still Runs Sharp</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Hiding like the moon behind the clouds, / which direction are you in?
+                        </p>
+                    </div>
+                    <div class="sm:pl-8 mt-3 flex items-center gap-2 flex-wrap">
+                        <span class="font-data-mono text-[10px] tracking-widest uppercase text-highlight-amber/90 border border-highlight-amber/30 rounded px-2 py-0.5">2 VERSIONS · OLD ENGLISH ATTEMPT</span>
+                    </div>
+                </a>
+
+                <a href="poems/mirage.html" data-poem-card data-search="11 mirage the dream is slipping away, / feels more like a mirage now.  the dream is slipping away,
+feels more like a mirage now.
+the closer i get,
+the farther away i see you.
+
+i still wonder,
+was it my fault?
+was it something i failed to be?
+what could have made you stay,
+just long enough
+for this mirage to last a little longer?
+
+i&#x27;m scared of not having you.
+i&#x27;m scare" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">11</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Mirage</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            The dream is slipping away, / feels more like a mirage now.
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/in-a-yellow-frock.html" data-poem-card data-search="12 in a yellow frock i saw you in a yellow frock with a tilted hat, / watching me beneath a sky that burned to orange.  i saw you in a yellow frock with a tilted hat,
+watching me beneath a sky that burned to orange.
+oh, how can i tell?
+for it was cooler than all breezes i&#x27;ve ever known.
+
+oh, was i there, or was i not,
+lost in your eyes,
+lost in that smile?
+where did you go,
+leaving my chest clenched tight?
+
+woe to yo" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">12</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">In a Yellow Frock</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            I saw you in a yellow frock with a tilted hat, / watching me beneath a sky that burned to orange.
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/everything-came-back.html" data-poem-card data-search="13 everything came back leaves and petals were still wet / the rain went and came back another failed one. leaves and petals were still wet
+the rain went and came back
+so did the moon and the stars around him
+clouds went back too and were back
+
+came back the sun with its glory
+the sparrow the crow and the blasting wind too...
+but you never came nor looked back
+even tho things complex than you did" data-noted="true"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">13</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Everything Came Back</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            leaves and petals were still wet / the rain went and came back
+                        </p>
+                    </div>
+                    <div class="sm:pl-8 mt-3 flex items-center gap-2 flex-wrap">
+                        <span class="font-data-mono text-[10px] tracking-widest uppercase text-highlight-amber/90 border border-highlight-amber/30 rounded px-2 py-0.5">NOTE</span>
+                    </div>
+                </a>
+
+                <a href="poems/eden-or-atlantis.html" data-poem-card data-search="14 eden or atlantis windows closed, ac humming, / the room is chill, and the bed quite warm.  windows closed, ac humming,
+the room is chill, and the bed quite warm.
+lying there, quite comfortably, i am,
+comprehending whether you’re real or i am.
+
+are the birds actually chirping,
+or am i still in eden?
+is it eden, or am i in atlantis,
+floating, swimming, caught in your antics?
+
+don’t be too c" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">14</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Eden or Atlantis</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Windows closed, AC humming, / the room is chill, and the bed quite warm.
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/o-companion-of-mine.html" data-poem-card data-search="15 o companion of mine why do you smile watching me? / weren&#x27;t you the same who changed?  why do you smile watching me?
+weren&#x27;t you the same who changed?
+changed while watching the people around us?
+pretended we never experienced it?
+
+but, o companion of mine,
+i&#x27;ll be back, back with these same hands,
+probably because i&#x27;m fitting in, probably i&#x27;m stupid,
+waiting for you to break my heart" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">15</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">O Companion of Mine</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Why do you smile watching me? / Weren&#x27;t you the same who changed?
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/a-rookies-sword.html" data-poem-card data-search="16 a rookie’s sword learning, learning - still i am, / reading from my mistakes - still i am.  learning, learning - still i am,
+reading from my mistakes - still i am.
+but mother, the son of yours is very scared;
+to talk to you, he is very scared.
+
+he knows you didn’t raise no child,
+but he feels so lost in this maze of life.
+the war he is in is dominated by skilled horsemen;
+he? just learnt h" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">16</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">A Rookie’s Sword</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Learning, learning - still I am, / Reading from my mistakes - still I am.
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/sei-pazza.html" data-poem-card data-search="17 sei pazza oh, look at her, look at her, / how lovely she is, how beautiful afar, wrote this for a friend!! oh, look at her, look at her,
+how lovely she is, how beautiful afar,
+always caring, always loving,
+yet somehow herself, she sees as nothing.
+
+she looks in the mirror and asks,
+“what is wrong with me?”
+oh, silly girl, can’t you see?
+you need not be more,
+you only need to be thee.
+
+you write, you sing" data-noted="true"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">17</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Sei Pazza</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Oh, look at her, look at her, / how lovely she is, how beautiful afar,
+                        </p>
+                    </div>
+                    <div class="sm:pl-8 mt-3 flex items-center gap-2 flex-wrap">
+                        <span class="font-data-mono text-[10px] tracking-widest uppercase text-highlight-amber/90 border border-highlight-amber/30 rounded px-2 py-0.5">FOR A FRIEND</span>
+                    </div>
+                </a>
+
+                <a href="poems/o-time-be-gentle.html" data-poem-card data-search="18 o time, be gentle o time, be gentle with me, / for too fast is everything going with me.  o time, be gentle with me,
+for too fast is everything going with me.
+in running this race against you,
+i forgot to take rest against you.
+
+how many hopes, wishes, dreams,
+how much power, wealth, and green
+have already been lost to you,
+and now, i too
+find myself surrendering to you.
+
+o time, i know " data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">18</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">O Time, Be Gentle</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            O Time, be gentle with me, / For too fast is everything going with me.
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/pink-polka.html" data-poem-card data-search="19 pink polka how beautiful you look, / in pink polka, a hat and holding a book,  how beautiful you look,
+in pink polka, a hat and holding a book,
+standing in those little yellow, beneath the blue,
+piercing my heart without a clue.
+
+allow me to sit with you in this trap,
+putting my head gently in your lap,
+let your swift fingers drift across my hair,
+and whisper all the dreams yo" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">19</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Pink Polka</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            How beautiful you look, / in pink polka, a hat and holding a book,
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/pearls-and-the-bow.html" data-poem-card data-search="20 pearls and the bow black comes, goes yellow, / goes black, chases it yellow.  black comes, goes yellow,
+goes black, chases it yellow.
+what are all those pearls i see them reaching?
+making earth around me, cracking and breaching!
+
+what is that surrounds me like cologne,
+a strange little world i’ve never known.
+it touches my face like an angel’s kiss,
+a fleeting embrace i can’t" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">20</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Pearls and the Bow</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Black comes, goes yellow, / Goes black, chases it yellow.
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/pursuit-of-haiku.html" data-poem-card data-search="21 pursuit of haiku seconds stretch in grief / must i darken love with hate / to make you stay long? pursuit of haiku, hehe. i hate the concept of time.
+they say it&#x27;s relative.
+so tell me
+if misery stretches every second,
+do i have to hate you
+to keep you longer? seconds stretch in grief
+must i darken love with hate
+to make you stay long?" data-noted="true"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">21</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Pursuit of Haiku</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Seconds stretch in grief / Must I darken love with hate / To make you stay long?
+                        </p>
+                    </div>
+                    <div class="sm:pl-8 mt-3 flex items-center gap-2 flex-wrap">
+                        <span class="font-data-mono text-[10px] tracking-widest uppercase text-highlight-amber/90 border border-highlight-amber/30 rounded px-2 py-0.5">HAIKU STUDY</span>
+                    </div>
+                </a>
+
+                <a href="poems/to-my-distant-beloved.html" data-poem-card data-search="22 to my distant belovèd my eyes never saw you / yet my heart knows who you are drafts of the same poem. my eyes never saw you
+yet my heart knows who you are
+how foolish this heart is
+keeps beating for you
+
+i don&#x27;t know how you look
+but i know how that smile is
+i never saw your face
+but i know how beautiful you are
+
+oh distant lover, teach me
+teach me who you are,
+where you came from
+where do you want " data-noted="true"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">22</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">To My Distant Belovèd</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            my eyes never saw you / yet my heart knows who you are
+                        </p>
+                    </div>
+                    <div class="sm:pl-8 mt-3 flex items-center gap-2 flex-wrap">
+                        <span class="font-data-mono text-[10px] tracking-widest uppercase text-highlight-amber/90 border border-highlight-amber/30 rounded px-2 py-0.5">4 DRAFTS</span>
+                    </div>
+                </a>
+
+                <a href="poems/sinking-deeper.html" data-poem-card data-search="23 sinking deeper i keep sinking deeper - / what is it that pulls me down?  i keep sinking deeper -
+what is it that pulls me down?
+was it you, choosing to ignore me,
+or was it me, hoping too much?
+
+how do people find warmth?
+this tired soul asks.
+while i wandered searching,
+all i found was void.
+
+am i going to sink further?
+is there really no one
+to save me from drowning?
+
+" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">23</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">Sinking Deeper</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            I keep sinking deeper - / what is it that pulls me down?
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/what-they-call-home.html" data-poem-card data-search="24 what they call home what is that they call it, home? / i asked folks around.  what is that they call it, home?
+i asked folks around.
+some said it’s bricks; i have a few.
+some said it’s family; i have one too.
+told one it’s all that you can own-
+but i’ve held things and still felt lone.
+i searched within, found no trace,
+just hollow rooms and borrowed space.
+then why is it,
+th" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">24</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">What They Call Home</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            What is that they call it, home? / I asked folks around.
+                        </p>
+                    </div>
+                </a>
+
+                <a href="poems/the-hoax-of-you.html" data-poem-card data-search="25 the hoax of you oh, deem me not faithful / for i know not myself.  oh, deem me not faithful
+for i know not myself.
+my heart aches and asks:
+did i love thee, or thy soul?
+or gave i mine heart
+to particles, randomly entangled,
+that conspired the hoax of you?" data-noted="false"
+                    class="group flex flex-col justify-between bg-surface-container/45 hover:bg-surface-container/80 p-5 sm:p-6 md:p-7 rounded-xl border border-white/5 hover:border-highlight-amber/40 transition-all duration-300 backdrop-blur-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-baseline gap-3 sm:gap-4 min-w-0">
+                                <span class="font-data-mono text-xs text-highlight-amber/80 shrink-0">25</span>
+                                <h2 class="font-headline-md text-xl sm:text-2xl text-primary group-hover:text-highlight-amber transition-colors leading-snug">The Hoax of You</h2>
+                            </div>
+                            <span class="material-symbols-outlined text-on-surface-variant/50 group-hover:text-primary group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 text-[20px]" aria-hidden="true">arrow_outward</span>
+                        </div>
+                        <p class="font-body-reading italic text-base text-on-surface-variant/75 leading-relaxed sm:pl-8">
+                            Oh, deem me not faithful / for I know not myself.
+                        </p>
+                    </div>
+                </a>
+            </div>
+
+            <div id="poem-empty-state" class="hidden text-center py-16 bg-surface-container/30 rounded-xl border border-white/5">
+                <p class="font-body-reading text-xl text-on-surface-variant/80 mb-4">No poems match that search.</p>
+                <button id="clear-poem-filter" type="button"
+                    class="font-data-mono text-xs tracking-widest uppercase text-highlight-amber border border-highlight-amber/40 hover:border-highlight-amber rounded-lg px-4 py-2.5 min-h-[44px] transition-colors">
+                    Clear search
+                </button>
+            </div>
         </div>
     </main>
+
+    <!-- Footer -->
+    <footer class="relative w-full flex flex-col md:flex-row justify-between items-center gap-6 px-margin-safe py-10 md:py-12 z-10 bg-transparent border-t border-white/5">
+        <div class="font-data-mono text-xs text-on-surface-variant opacity-55 text-center md:text-left">
+            &copy; 2026 YUSUF TAHIR
+        </div>
+        <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-7">
+            <nav class="flex gap-x-5 gap-y-2 flex-wrap justify-center" aria-label="External links">
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="mailto:yusuf_tahir.sias25@krea.ac.in">CONTACT</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="https://scholar.google.com/citations?hl=en&amp;user=Ff4yDuoAAAAJ" target="_blank" rel="noopener noreferrer">SCHOLAR</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="https://orcid.org/0009-0005-6915-0714" target="_blank" rel="noopener noreferrer">ORCID</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="https://github.com/heyitsshoz" target="_blank" rel="noopener noreferrer">GITHUB</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="https://linkedin.com/in/yusuftahir" target="_blank" rel="noopener noreferrer">LINKEDIN</a>
+                <a class="font-data-mono text-xs tracking-widest text-on-surface-variant opacity-60 hover:opacity-100 hover:text-primary transition-colors py-1"
+                    href="cv.pdf" target="_blank" rel="noopener noreferrer">CV</a>
+            </nav>
+            <button id="motion-toggle" type="button"
+                class="font-data-mono text-[10px] tracking-widest uppercase text-on-surface-variant/60 hover:text-primary border border-white/10 hover:border-white/30 rounded px-3 py-1.5 min-h-[36px] transition-colors">
+                Pause motion
+            </button>
+        </div>
+    </footer>
 
     <script>
         const canvas = document.getElementById('prose-canvas');
         const ctx = canvas.getContext('2d');
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let motionPaused = prefersReducedMotion;
+        let rafId = null;
         let width, height;
         let lines = [];
         let time = 0;
@@ -160,75 +1000,188 @@
             width = canvas.width;
             height = canvas.height;
             initLines();
+            if (motionPaused) drawStatic();
         }
 
         function initLines() {
             lines = [];
-            const spacing = window.innerWidth < 768 ? 60 : 40;
+            const spacing = window.innerWidth < 768 ? 58 : 42;
             const numLines = Math.floor(height / spacing);
             for (let i = 0; i < numLines; i++) {
                 lines.push({
-                    y: i * spacing + (window.innerWidth < 768 ? 160 : 40),
+                    y: i * spacing + (window.innerWidth < 768 ? 100 : 40),
                     text: "",
-                    targetLen: Math.floor(Math.random() * (width / (window.innerWidth < 768 ? 25 : 15))),
-                    isRedacted: Math.random() > 0.8
+                    targetLen: Math.floor(Math.random() * (width / (window.innerWidth < 768 ? 24 : 15))),
+                    isRedacted: Math.random() > 0.82
                 });
             }
         }
 
         const chars = "abcdefghijklmnopqrstuvwxyz   .,";
+
+        function drawStatic() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.font = '15px "JetBrains Mono"';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = 'rgba(141, 153, 174, 0.14)';
+            lines.forEach(l => {
+                if (!l.text) {
+                    const len = Math.min(18, Math.max(4, Math.floor(l.targetLen / 2)));
+                    for (let k = 0; k < len; k++) l.text += chars[(k * 7 + l.y) % chars.length];
+                }
+                ctx.fillText(l.text, 40, l.y);
+            });
+        }
+
         function animate() {
+            if (motionPaused || document.hidden) {
+                rafId = null;
+                return;
+            }
             time++;
-            requestAnimationFrame(animate);
-            if (time % 3 !== 0) return; // slower fps
+            rafId = requestAnimationFrame(animate);
+            if (time % 3 !== 0) return;
 
             ctx.clearRect(0, 0, width, height);
-            ctx.font = '16px "JetBrains Mono"';
+            ctx.font = '15px "JetBrains Mono"';
             ctx.textBaseline = 'middle';
 
             lines.forEach(l => {
                 if (l.text.length < l.targetLen && Math.random() > 0.5) {
                     l.text += chars[Math.floor(Math.random() * chars.length)];
                 } else if (l.text.length >= l.targetLen && Math.random() > 0.98) {
-                    l.text = ""; // clear and restart
+                    l.text = "";
                     l.targetLen = Math.floor(Math.random() * (width / 15));
-                    l.isRedacted = Math.random() > 0.8;
+                    l.isRedacted = Math.random() > 0.82;
                 }
 
-                if (Math.random() > 0.99) l.isRedacted = !l.isRedacted; // glitch redaction
+                if (Math.random() > 0.99) l.isRedacted = !l.isRedacted;
 
-                ctx.fillStyle = 'rgba(141, 153, 174, 0.4)';
-                let x = 50;
+                ctx.fillStyle = 'rgba(141, 153, 174, 0.22)';
+                const x = window.innerWidth < 768 ? 20 : 50;
                 ctx.fillText(l.text + (Math.random() > 0.5 ? "_" : ""), x, l.y);
 
                 if (l.isRedacted && l.text.length > 0) {
-                    // Use solid black to "erase" with mix-blend-screen
                     ctx.fillStyle = 'rgba(0, 0, 0, 1)';
-                    let w = ctx.measureText(l.text).width;
+                    const w = ctx.measureText(l.text).width;
                     ctx.fillRect(x, l.y - 10, w, 20);
                 }
             });
         }
+
+        const motionToggle = document.getElementById('motion-toggle');
+        function syncMotionToggle() {
+            if (motionToggle) motionToggle.textContent = motionPaused ? 'Play motion' : 'Pause motion';
+        }
+        syncMotionToggle();
+        if (motionToggle) {
+            motionToggle.addEventListener('click', () => {
+                motionPaused = !motionPaused;
+                syncMotionToggle();
+                if (!motionPaused && !rafId) rafId = requestAnimationFrame(animate);
+            });
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden && !motionPaused && !rafId) rafId = requestAnimationFrame(animate);
+        });
+
         window.addEventListener('resize', resize);
-        
-        // Hamburger menu
+
+        // Mobile menu (resets hamburger bars, locks scroll, supports Escape)
         const hamburger = document.getElementById('hamburger');
         const mobileMenu = document.getElementById('mobile-menu');
-        const bar1 = document.getElementById('bar1'), bar2 = document.getElementById('bar2'), bar3 = document.getElementById('bar3');
-        if (hamburger) {
-            hamburger.addEventListener('click', () => {
-                const isOpen = mobileMenu.classList.toggle('open');
-                hamburger.setAttribute('aria-expanded', isOpen);
-                bar1.style.transform = isOpen ? 'translateY(6px) rotate(45deg)' : '';
-                bar2.style.opacity = isOpen ? '0' : '1';
-                bar3.style.transform = isOpen ? 'translateY(-6px) rotate(-45deg)' : '';
-                bar3.style.width = isOpen ? '1.5rem' : '1rem';
-            });
-            document.querySelectorAll('#mobile-menu a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+        const bar1 = document.getElementById('bar1');
+        const bar2 = document.getElementById('bar2');
+        const bar3 = document.getElementById('bar3');
+        function setMenuOpen(isOpen) {
+            if (!mobileMenu || !hamburger) return;
+            mobileMenu.classList.toggle('open', isOpen);
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+            hamburger.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+            bar1.style.transform = isOpen ? 'translateY(7px) rotate(45deg)' : '';
+            bar2.style.opacity = isOpen ? '0' : '1';
+            bar3.style.transform = isOpen ? 'translateY(-7px) rotate(-45deg)' : '';
+            bar3.style.width = isOpen ? '1.5rem' : '1rem';
+            document.body.style.overflow = isOpen ? 'hidden' : '';
         }
-        
+        if (hamburger) {
+            hamburger.addEventListener('click', () => setMenuOpen(!mobileMenu.classList.contains('open')));
+            document.querySelectorAll('#mobile-menu a').forEach(a => a.addEventListener('click', () => setMenuOpen(false)));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && mobileMenu.classList.contains('open')) {
+                    setMenuOpen(false);
+                    hamburger.focus();
+                }
+            });
+        }
+
+        // Scroll progress fallback for browsers without CSS animation-timeline: scroll()
+        const progressEl = document.querySelector('.reading-progress');
+        if (progressEl && !CSS.supports('animation-timeline: scroll()')) {
+            const updateProgress = () => {
+                const max = document.documentElement.scrollHeight - window.innerHeight;
+                const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+                progressEl.style.transform = `scaleX(${ratio})`;
+            };
+            window.addEventListener('scroll', updateProgress, { passive: true });
+            updateProgress();
+        }
+
         resize();
-        animate();
+        if (!motionPaused) rafId = requestAnimationFrame(animate);
+    </script>
+    <script>
+        const searchInput = document.getElementById('poem-search');
+        const filterBtns = document.querySelectorAll('[data-filter-btn]');
+        const cards = Array.from(document.querySelectorAll('[data-poem-card]'));
+        const statusEl = document.getElementById('poem-filter-status');
+        const emptyEl = document.getElementById('poem-empty-state');
+        const clearBtn = document.getElementById('clear-poem-filter');
+        let activeFilter = 'all';
+
+        function applyFilters() {
+            const query = (searchInput?.value || '').trim().toLowerCase();
+            let shown = 0;
+            cards.forEach(card => {
+                const matchesFilter = activeFilter === 'all' || card.dataset.noted === 'true';
+                const matchesQuery = !query || (card.dataset.search || '').includes(query);
+                const visible = matchesFilter && matchesQuery;
+                card.classList.toggle('hidden', !visible);
+                if (visible) shown++;
+            });
+            if (statusEl) {
+                statusEl.textContent = shown === 25
+                    ? 'Showing all 25 poems'
+                    : `Showing ${shown} of 25 poems`;
+            }
+            if (emptyEl) emptyEl.classList.toggle('hidden', shown > 0);
+        }
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.dataset.filterBtn;
+                filterBtns.forEach(b => {
+                    const isActive = b === btn;
+                    b.setAttribute('aria-pressed', String(isActive));
+                    b.classList.toggle('border-highlight-amber/60', isActive);
+                    b.classList.toggle('text-primary', isActive);
+                    b.classList.toggle('bg-surface-container/80', isActive);
+                    b.classList.toggle('border-white/10', !isActive);
+                    b.classList.toggle('text-on-surface-variant/70', !isActive);
+                });
+                applyFilters();
+            });
+        });
+
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+        if (clearBtn) {
+            clearBtn.addEventListener('click', () => {
+                if (searchInput) searchInput.value = '';
+                document.querySelector('[data-filter-btn="all"]')?.click();
+                searchInput?.focus();
+            });
+        }
     </script>
 </body>
 

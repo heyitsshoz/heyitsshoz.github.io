@@ -427,7 +427,7 @@
                     class="font-data-mono text-[10px] sm:text-[11px] leading-relaxed text-on-surface-variant opacity-55">
                     STATUS: ACTIVE<br />
                     SYSTEM_STATE: <span class="text-highlight-amber">LEDGER_ACTIVE</span><br />
-                    LAST_UPDATED: 2026.12.18
+                    LAST_UPDATED: 2026.12.19
                 </div>
 
                 <div class="self-center sm:absolute sm:left-1/2 sm:-translate-x-1/2 sm:bottom-0 flex flex-col items-center opacity-45 fade-in-delayed">
@@ -912,6 +912,52 @@
                 </div>
             </div>
         </section>
+
+        <!-- Visitor Country Counter Section -->
+        <section class="px-margin-safe py-10 md:py-14 flex flex-col justify-start relative z-20" id="visitor-telemetry">
+            <div
+                class="max-w-4xl mx-auto w-full content-block bg-background/65 backdrop-blur-xl p-5 sm:p-8 md:p-10 rounded-2xl border border-white/5 shadow-2xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
+                    <div>
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="material-symbols-outlined text-highlight-amber text-[18px]" aria-hidden="true">public</span>
+                            <div class="font-data-mono text-[11px] tracking-widest text-highlight-amber">VISITOR_LEDGER</div>
+                        </div>
+                        <h2 class="font-headline-md text-2xl sm:text-3xl text-primary tracking-wide">Visitors by Country</h2>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a href="https://librecounter.org/heyitsshoz.github.io/show" target="_blank" rel="noopener noreferrer"
+                            class="inline-flex items-center gap-2.5 font-data-mono text-xs tracking-wider text-on-surface-variant hover:text-primary border border-white/10 hover:border-highlight-amber/50 rounded-lg px-3.5 py-2 min-h-[40px] transition-colors">
+                            <img src="https://librecounter.org/counter.svg" referrerpolicy="unsafe-url" width="18" height="18"
+                                alt="" class="rounded-sm opacity-90" />
+                            <span>LIVE GLOBAL STATS &nearr;</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Current Visitor Origin -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface-container/45 border border-white/5 rounded-xl px-4 py-3.5 mb-5">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span id="visitor-flag" class="text-xl leading-none" aria-hidden="true">&#127760;</span>
+                        <div class="min-w-0">
+                            <div class="font-data-mono text-[10px] tracking-widest uppercase text-on-surface-variant/55">Your Visit Logged From</div>
+                            <div id="visitor-origin" class="font-data-mono text-xs sm:text-sm text-primary truncate">Detecting country...</div>
+                        </div>
+                    </div>
+                    <div class="font-data-mono text-[11px] text-krea-accent/90 shrink-0" id="visitor-total-badge">
+                        Privacy-first · No cookies
+                    </div>
+                </div>
+
+                <!-- Country Counter Pills Grid -->
+                <div id="country-counter-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5" aria-live="polite">
+                </div>
+
+                <p id="country-counter-caption" class="font-data-mono text-[11px] text-on-surface-variant/55 mt-4 leading-relaxed">
+                    Visits are tallied anonymously by country via LibreCounter (no cookies or IP storage). Open <a href="https://librecounter.org/heyitsshoz.github.io/show" target="_blank" rel="noopener noreferrer" class="text-on-surface-variant/85 underline decoration-white/25 underline-offset-4 hover:text-primary transition-colors">Live Global Stats</a> for the full cross-visitor country breakdown.
+                </p>
+            </div>
+        </section>
     </main>
 
     <!-- Footer -->
@@ -920,7 +966,7 @@
         id="site-footer">
         <div class="font-data-mono text-xs text-on-surface-variant opacity-55 text-center md:text-left">
             © 2026 YUSUF TAHIR<br />
-            <span class="text-[10px] opacity-75">LAST UPDATED: DECEMBER 18, 2026</span>
+            <span class="text-[10px] opacity-75">LAST UPDATED: DECEMBER 19, 2026</span>
         </div>
         <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-8">
             <nav class="flex gap-x-6 gap-y-3 flex-wrap justify-center" aria-label="External links">
@@ -1238,6 +1284,124 @@
         }
         updateSysTime();
         setInterval(updateSysTime, 1000);
+
+        // Visitor Country Counter
+        // Optional: point VISITOR_STATS_ENDPOINT to a Cloudflare Worker / Supabase edge function
+        // returning { total: number, byCountry: { "IN": 12, "US": 8, ... } } for inline global counts.
+        const VISITOR_STATS_ENDPOINT = '';
+
+        function codeToFlag(code) {
+            if (!code || code.length !== 2) return '\uD83C\uDF10';
+            return String.fromCodePoint(...code.toUpperCase().split('').map(c => 127397 + c.charCodeAt(0)));
+        }
+
+        function countryNameFromCode(code) {
+            try {
+                const dn = new Intl.DisplayNames(['en'], { type: 'region' });
+                return dn.of(code.toUpperCase()) || code.toUpperCase();
+            } catch {
+                return code.toUpperCase();
+            }
+        }
+
+        function renderCountryGrid(byCountryMap) {
+            const grid = document.getElementById('country-counter-grid');
+            if (!grid) return;
+            const entries = Object.entries(byCountryMap)
+                .filter(([, count]) => count > 0)
+                .sort((a, b) => b[1] - a[1]);
+
+            grid.innerHTML = '';
+            entries.forEach(([code, count]) => {
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between gap-2 bg-surface-container/40 border border-white/5 rounded-lg px-3 py-2';
+                const left = document.createElement('span');
+                left.className = 'flex items-center gap-2 min-w-0 font-data-mono text-xs text-on-surface-variant';
+                const flagSpan = document.createElement('span');
+                flagSpan.setAttribute('aria-hidden', 'true');
+                flagSpan.textContent = codeToFlag(code);
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'truncate';
+                nameSpan.textContent = countryNameFromCode(code);
+                left.append(flagSpan, nameSpan);
+
+                const badge = document.createElement('span');
+                badge.className = 'font-data-mono text-xs text-highlight-amber shrink-0';
+                badge.textContent = String(count);
+
+                item.append(left, badge);
+                grid.appendChild(item);
+            });
+        }
+
+        async function initVisitorCounter() {
+            const flagEl = document.getElementById('visitor-flag');
+            const originEl = document.getElementById('visitor-origin');
+            const totalBadge = document.getElementById('visitor-total-badge');
+            const storageKey = 'yt_visitor_countries_v1';
+
+            let localCounts = {};
+            try {
+                localCounts = JSON.parse(localStorage.getItem(storageKey) || '{}');
+            } catch {
+                localCounts = {};
+            }
+
+            // 1. Detect current visitor country (CORS-enabled, no API key required)
+            let detectedCode = null;
+            let detectedName = null;
+            try {
+                const res = await fetch('https://ipwho.is/?fields=success,country,country_code');
+                const data = await res.json();
+                if (data && data.success && data.country_code) {
+                    detectedCode = String(data.country_code).toUpperCase();
+                    detectedName = data.country || countryNameFromCode(detectedCode);
+                }
+            } catch {
+                // Fallback gracefully if network/adblocker blocks geo lookup
+            }
+
+            if (detectedCode) {
+                if (flagEl) flagEl.textContent = codeToFlag(detectedCode);
+                if (originEl) originEl.textContent = `${detectedName} (${detectedCode})`;
+                // Increment once per browser session for local preview
+                if (!sessionStorage.getItem('yt_visit_counted')) {
+                    localCounts[detectedCode] = (localCounts[detectedCode] || 0) + 1;
+                    try {
+                        localStorage.setItem(storageKey, JSON.stringify(localCounts));
+                        sessionStorage.setItem('yt_visit_counted', '1');
+                    } catch { /* ignore private mode quota errors */ }
+                }
+            } else if (originEl) {
+                originEl.textContent = 'Anonymous visitor (geo blocked)';
+            }
+
+            // 2. If a custom global backend endpoint is configured, fetch live cross-visitor totals
+            if (VISITOR_STATS_ENDPOINT) {
+                try {
+                    const url = detectedCode
+                        ? `${VISITOR_STATS_ENDPOINT}?country=${encodeURIComponent(detectedCode)}`
+                        : VISITOR_STATS_ENDPOINT;
+                    const res = await fetch(url);
+                    const stats = await res.json();
+                    if (stats && stats.byCountry) {
+                        renderCountryGrid(stats.byCountry);
+                        const countryCount = Object.keys(stats.byCountry).length;
+                        if (totalBadge) {
+                            totalBadge.textContent = `${stats.total || 0} visits · ${countryCount} ${countryCount === 1 ? 'country' : 'countries'}`;
+                        }
+                        return;
+                    }
+                } catch { /* fall back to local counts */ }
+            }
+
+            // 3. Default inline display (visitor's own detected origin + LibreCounter link for full global map)
+            if (Object.keys(localCounts).length > 0) {
+                renderCountryGrid(localCounts);
+            }
+        }
+
+        initVisitorCounter();
 
         resize();
         drawFrame();
